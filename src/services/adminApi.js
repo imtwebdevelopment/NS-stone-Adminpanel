@@ -55,6 +55,17 @@ export const updateAdminBrand = (id, brandData) =>
 export const deleteAdminBrand = id =>
   api.delete(`/brands/${encodeURIComponent(id)}`).then(responseData);
 
+export const uploadAdminBrandImage = (id, file) => {
+  const formData = new FormData();
+  formData.append('image', file);
+  return api.post(`/brands/${encodeURIComponent(id)}/image`, formData, {
+    headers: { 'Content-Type': 'multipart/form-data' }
+  }).then(responseData);
+};
+
+export const deleteAdminBrandImage = id =>
+  api.delete(`/brands/${encodeURIComponent(id)}/image`).then(responseData);
+
 export const fetchAdminProducts = (params = {}) =>
   api.get('/products', {
     params: { activeOnly: false, limit: 300, fields: 'admin', ...params }

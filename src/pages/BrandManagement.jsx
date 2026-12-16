@@ -18,7 +18,10 @@ import {
   fetchAdminCategories,
   createAdminBrand,
   updateAdminBrand,
-  deleteAdminBrand
+  deleteAdminBrand,
+  uploadAdminBrandImage,
+  deleteAdminBrandImage,
+  resolveImageUrl
 } from '../services/adminApi';
 
 export default function BrandManagement() {
@@ -68,7 +71,6 @@ export default function BrandManagement() {
   const [brandImageFile, setBrandImageFile] = useState(null);
   const [brandImagePreview, setBrandImagePreview] = useState('');
   const [removeBrandImage, setRemoveBrandImage] = useState(false);
-  const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
 
   const openAddModal = () => {
     setBrandImageFile(null);
@@ -89,7 +91,9 @@ export default function BrandManagement() {
     setBrandImageFile(null);
     setRemoveBrandImage(false);
     setBrandImagePreview(
-      b.logo ? (b.logo.startsWith('http') || b.logo.startsWith('data:') ? b.logo : `${API_BASE}${b.logo}`) : ''
+      b.logo
+        ? (b.logo.startsWith('http') || b.logo.startsWith('data:') ? b.logo : resolveImageUrl(b.logo))
+        : ''
     );
     setEditingBrand(b);
     setFormData({
@@ -120,7 +124,6 @@ export default function BrandManagement() {
     setError('');
 
     try {
-      const token = localStorage.getItem('ns_stone_admin_token') || '';
       let savedBrand;
       let savedId;
 
@@ -134,24 +137,10 @@ export default function BrandManagement() {
       }
 
       if (brandImageFile && savedId) {
-        const fd = new FormData();
-        fd.append('image', brandImageFile);
-        const imgRes = await fetch(`${API_BASE}/api/brands/${savedId}/image`, {
-          method: 'POST',
-          headers: token ? { Authorization: `Bearer ${token}` } : {},
-          body: fd
-        });
-        if (!imgRes.ok) {
-          const errData = await imgRes.json().catch(() => ({}));
-          throw new Error(errData.message || 'Failed to upload brand image');
-        }
-        const imgData = await imgRes.json();
+        const imgData = await uploadAdminBrandImage(savedId, brandImageFile);
         savedBrand = { ...savedBrand, logo: imgData.logo };
       } else if (removeBrandImage && editingBrand && savedId) {
-        await fetch(`${API_BASE}/api/brands/${savedId}/image`, {
-          method: 'DELETE',
-          headers: token ? { Authorization: `Bearer ${token}` } : {}
-        });
+        await deleteAdminBrandImage(savedId);
         savedBrand = { ...savedBrand, logo: '' };
       }
 
