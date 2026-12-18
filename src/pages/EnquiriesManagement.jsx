@@ -207,7 +207,7 @@ export default function EnquiriesManagement() {
                 setCurrentPage(1);
               }}
               placeholder="Search by customer, email, phone, product..."
-              className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+              className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
             />
           </div>
 
@@ -219,7 +219,7 @@ export default function EnquiriesManagement() {
                   setStatusFilter(e.target.value);
                   setCurrentPage(1);
                 }}
-                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
               >
                 <option value="All">All Statuses</option>
                 <option value="New">New</option>
@@ -297,7 +297,7 @@ export default function EnquiriesManagement() {
                           {enq.customerId && (
                             <span
                               title="Registered Customer"
-                              className="px-1.5 py-0.2 bg-[#EFF6FF] text-[#2563EB] rounded text-[10px] font-bold border border-[#BFDBFE]"
+                              className="px-1.5 py-0.2 bg-[#F0FDF4] text-[#16A34A] rounded text-[10px] font-bold border border-[#BBF7D0]"
                             >
                               USER
                             </span>
@@ -435,7 +435,7 @@ export default function EnquiriesManagement() {
                       {selectedEnquiry.customerName}
                     </span>
                     {selectedEnquiry.customerId && (
-                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
+                      <span className="px-2 py-0.5 rounded text-[11px] font-bold bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]">
                         Registered Customer
                       </span>
                     )}
@@ -533,14 +533,14 @@ export default function EnquiriesManagement() {
                   value={adminNotesInput}
                   onChange={e => setAdminNotesInput(e.target.value)}
                   placeholder="Record callback attempts, quoted price discounts, or resolution details..."
-                  className="w-full p-3 bg-white text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                  className="w-full p-3 bg-white text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                 />
                 <div className="mt-2 flex justify-end">
                   <button
                     type="button"
                     onClick={handleSaveNotes}
                     disabled={updatingNotes}
-                    className="h-[34px] px-3.5 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[12.5px] font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-50"
+                    className="h-[34px] px-3.5 bg-[#16A34A] hover:bg-[#15803D] text-white text-[12.5px] font-semibold rounded-md transition-colors cursor-pointer disabled:opacity-50"
                   >
                     {updatingNotes ? 'Saving Notes...' : 'Save Admin Notes'}
                   </button>

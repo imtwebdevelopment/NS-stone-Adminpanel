@@ -286,7 +286,7 @@ export default function BulkPriceStockManager({ products = [], onProductsUpdated
               setCurrentPage(1);
             }}
             placeholder="Search products by name, SKU, category..."
-            className="w-full h-[38px] pl-9 pr-3 bg-white border border-[#E2E8F0] rounded-md text-[13.5px] text-[#1E293B] focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+            className="w-full h-[38px] pl-9 pr-3 bg-white border border-[#E2E8F0] rounded-md text-[13.5px] text-[#1E293B] focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
           />
         </div>
 
@@ -313,7 +313,7 @@ export default function BulkPriceStockManager({ products = [], onProductsUpdated
             type="button"
             onClick={saveAllDirty}
             disabled={dirtyIds.length === 0 || savingAll}
-            className="h-[38px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white rounded-md text-[13.5px] font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            className="h-[38px] px-4 bg-[#16A34A] hover:bg-[#15803D] text-white rounded-md text-[13.5px] font-semibold inline-flex items-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             {savingAll ? (
               <Loader2 className="w-4 h-4 animate-spin" />
@@ -408,7 +408,7 @@ export default function BulkPriceStockManager({ products = [], onProductsUpdated
                         value={draft.regularPrice}
                         onChange={e => handleFieldChange(id, 'regularPrice', e.target.value)}
                         placeholder="0"
-                        className="w-28 h-[34px] px-2.5 text-right bg-white border border-[#CBD5E1] rounded text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                        className="w-28 h-[34px] px-2.5 text-right bg-white border border-[#CBD5E1] rounded text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#16A34A]"
                       />
                     </td>
 
@@ -420,7 +420,7 @@ export default function BulkPriceStockManager({ products = [], onProductsUpdated
                         value={draft.discountPrice}
                         onChange={e => handleFieldChange(id, 'discountPrice', e.target.value)}
                         placeholder="—"
-                        className="w-28 h-[34px] px-2.5 text-right bg-white border border-[#CBD5E1] rounded text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                        className="w-28 h-[34px] px-2.5 text-right bg-white border border-[#CBD5E1] rounded text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#16A34A]"
                       />
                     </td>
 
@@ -441,7 +441,7 @@ export default function BulkPriceStockManager({ products = [], onProductsUpdated
                         step="1"
                         value={draft.stock}
                         onChange={e => handleFieldChange(id, 'stock', e.target.value)}
-                        className="w-24 h-[34px] px-2.5 text-right bg-white border border-[#CBD5E1] rounded text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#2563EB]"
+                        className="w-24 h-[34px] px-2.5 text-right bg-white border border-[#CBD5E1] rounded text-[13.5px] text-[#0F172A] focus:outline-none focus:border-[#16A34A]"
                       />
                     </td>
 

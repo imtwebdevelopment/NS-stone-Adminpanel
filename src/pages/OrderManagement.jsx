@@ -244,7 +244,7 @@ export default function OrderManagement() {
               onClick={() => setStatusFilter(status)}
               className={`text-[13px] px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap ${
                 statusFilter === status
-                  ? 'bg-slate-900 text-[#93C5FD] font-semibold shadow-xs'
+                  ? 'bg-slate-900 text-[#86EFAC] font-semibold shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
               }`}
             >
@@ -371,7 +371,7 @@ export default function OrderManagement() {
                       {order.orderStatus !== 'Delivered' && order.orderStatus !== 'Cancelled' && (
                         <button
                           onClick={() => handleOpenStatusModal(order)}
-                          className="px-3 py-1.5 text-[12px] sm:text-[13px] font-semibold text-[#93C5FD] bg-slate-900 hover:bg-black rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 shadow-2xs"
+                          className="px-3 py-1.5 text-[12px] sm:text-[13px] font-semibold text-[#86EFAC] bg-slate-900 hover:bg-black rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1 shadow-2xs"
                           title="Update Status"
                         >
                           <span>Update Status</span>
@@ -397,7 +397,7 @@ export default function OrderManagement() {
             {/* Modal Header */}
             <div className="px-5 py-4 bg-slate-900 text-white flex items-center justify-between border-b border-slate-800 flex-shrink-0">
               <div className="flex items-center gap-2">
-                <ShoppingBag className="w-4 h-4 text-[#93C5FD]" />
+                <ShoppingBag className="w-4 h-4 text-[#86EFAC]" />
                 <h3 className="font-bold text-sm sm:text-base font-['Manrope'] text-white">
                   Order Details — {selectedOrder.orderNumber}
                 </h3>
@@ -601,7 +601,7 @@ export default function OrderManagement() {
               {selectedOrder.orderStatus !== 'Delivered' && selectedOrder.orderStatus !== 'Cancelled' && (
                 <button
                   onClick={() => handleOpenStatusModal(selectedOrder)}
-                  className="px-4 py-2 text-xs font-bold text-[#93C5FD] bg-slate-900 hover:bg-black rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
+                  className="px-4 py-2 text-xs font-bold text-[#86EFAC] bg-slate-900 hover:bg-black rounded-lg transition-colors cursor-pointer inline-flex items-center gap-1.5 shadow-sm"
                 >
                   <span>Update Order Status</span>
                 </button>
@@ -739,7 +739,7 @@ export default function OrderManagement() {
                 <button
                   type="submit"
                   disabled={isUpdating || !newStatus}
-                  className="px-4 py-2 text-xs font-bold text-[#93C5FD] bg-slate-900 hover:bg-black rounded-lg transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
+                  className="px-4 py-2 text-xs font-bold text-[#86EFAC] bg-slate-900 hover:bg-black rounded-lg transition-colors cursor-pointer shadow-sm disabled:opacity-50 disabled:cursor-not-allowed"
                 >
                   {isUpdating ? 'Saving...' : 'Update Status'}
                 </button>

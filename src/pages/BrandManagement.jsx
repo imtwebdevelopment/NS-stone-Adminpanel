@@ -211,7 +211,7 @@ export default function BrandManagement() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search brands by name..."
-                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
               />
             </div>
 
@@ -220,7 +220,7 @@ export default function BrandManagement() {
               <select
                 value={selectedCategory}
                 onChange={e => setSelectedCategory(e.target.value)}
-                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
               >
                 <option value="All">All Categories ({categories.length})</option>
                 {categories.map(c => (
@@ -233,7 +233,7 @@ export default function BrandManagement() {
 
           <button
             onClick={openAddModal}
-            className="h-[40px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer"
+            className="h-[40px] px-4 bg-[#16A34A] hover:bg-[#15803D] text-white text-[13px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4 text-white" />
             <span>Add Brand</span>
@@ -307,7 +307,7 @@ export default function BrandManagement() {
                     {b.categories && b.categories.slice(0, 3).map(catSlug => {
                       const matched = categories.find(c => c.slug === catSlug);
                       return (
-                        <span key={catSlug} className="text-[11px] px-2 py-0.5 rounded bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE]">
+                        <span key={catSlug} className="text-[11px] px-2 py-0.5 rounded bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]">
                           {matched ? matched.name : catSlug}
                         </span>
                       );
@@ -370,7 +370,7 @@ export default function BrandManagement() {
                   value={formData.name}
                   onChange={e => setFormData({ ...formData, name: e.target.value })}
                   placeholder="e.g. TENAX, AKEMI, SURIE POLEX"
-                  className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                  className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                 />
               </div>
 
@@ -383,7 +383,7 @@ export default function BrandManagement() {
                   value={formData.description}
                   onChange={e => setFormData({ ...formData, description: e.target.value })}
                   placeholder="Brand details, specialty products, and warranty information..."
-                  className="w-full p-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                  className="w-full p-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                 />
               </div>
 
@@ -406,7 +406,7 @@ export default function BrandManagement() {
                         </span>
                       </div>
                       <div className="flex items-center gap-2 shrink-0">
-                        <label className="px-2.5 py-1.5 rounded bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[12px] font-medium text-[#1E293B] cursor-pointer">
+                        <label className="px-2.5 py-1.5 rounded bg-white border border-[#E2E8F0] hover:border-[#16A34A] text-[12px] font-medium text-[#1E293B] cursor-pointer">
                           Replace
                           <input
                             type="file"
@@ -487,7 +487,7 @@ export default function BrandManagement() {
                         key={cat.slug}
                         onClick={() => toggleCategorySelection(cat.slug)}
                         className={`flex items-center justify-between p-2 rounded text-[13px] cursor-pointer transition-colors ${
-                          selected ? 'bg-[#EFF6FF] text-[#2563EB] font-medium' : 'text-[#64748B] hover:bg-slate-200/50'
+                          selected ? 'bg-[#F0FDF4] text-[#16A34A] font-medium' : 'text-[#64748B] hover:bg-slate-200/50'
                         }`}
                       >
                         <span>{cat.name}</span>
@@ -495,7 +495,7 @@ export default function BrandManagement() {
                           type="checkbox"
                           checked={selected}
                           readOnly
-                          className="rounded text-[#2563EB] focus:ring-0"
+                          className="rounded text-[#16A34A] focus:ring-0"
                         />
                       </div>
                     );
@@ -509,7 +509,7 @@ export default function BrandManagement() {
                   type="checkbox"
                   checked={formData.isActive}
                   onChange={e => setFormData({ ...formData, isActive: e.target.checked })}
-                  className="rounded text-[#2563EB] focus:ring-0 w-4 h-4"
+                  className="rounded text-[#16A34A] focus:ring-0 w-4 h-4"
                 />
                 <span className="text-[13px] text-[#1E293B]">Brand is Active &amp; Published</span>
               </label>
@@ -525,7 +525,7 @@ export default function BrandManagement() {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-11 w-full rounded-md bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50 sm:h-[38px] sm:w-auto"
+                  className="h-11 w-full rounded-md bg-[#16A34A] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#15803D] disabled:opacity-50 sm:h-[38px] sm:w-auto"
                 >
                   {submitting ? 'Saving...' : editingBrand ? 'Update Brand' : 'Create Brand'}
                 </button>

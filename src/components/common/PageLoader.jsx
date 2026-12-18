@@ -10,7 +10,7 @@ export function LoadingSpinner({ size = 'md', className = '' }) {
 
   return (
     <Loader2
-      className={`animate-spin text-[#2563EB] ${sizeClasses[size] || sizeClasses.md} ${className}`}
+      className={`animate-spin text-[#16A34A] ${sizeClasses[size] || sizeClasses.md} ${className}`}
       aria-hidden="true"
     />
   );
@@ -19,11 +19,11 @@ export function LoadingSpinner({ size = 'md', className = '' }) {
 export default function PageLoader({ label = 'Loading...', rows = 0, fullScreen = false }) {
   if (fullScreen) {
     return (
-      <div className="min-h-screen bg-[#0F172A] flex flex-col items-center justify-center gap-3 px-4 text-slate-200">
-        <div className="w-11 h-11 rounded-xl bg-blue-500/15 border border-blue-400/30 flex items-center justify-center">
-          <Loader2 className="w-5 h-5 animate-spin text-blue-400" aria-hidden="true" />
+      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center gap-3 px-4 text-[#0F172A]">
+        <div className="w-11 h-11 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex items-center justify-center">
+          <Loader2 className="w-5 h-5 animate-spin text-[#16A34A]" aria-hidden="true" />
         </div>
-        <p className="text-[13px] font-medium text-slate-300 tracking-tight">{label}</p>
+        <p className="text-[13px] font-medium text-slate-600 tracking-tight">{label}</p>
       </div>
     );
   }
@@ -35,7 +35,7 @@ export default function PageLoader({ label = 'Loading...', rows = 0, fullScreen 
       className="bg-white rounded-xl border border-slate-200/90 shadow-2xs p-6 sm:p-8"
     >
       <div className="flex flex-col items-center justify-center gap-2.5 py-4">
-        <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center">
+        <div className="w-10 h-10 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] flex items-center justify-center">
           <LoadingSpinner size="md" />
         </div>
         <p className="text-[13.5px] font-medium text-[#475569]">{label}</p>

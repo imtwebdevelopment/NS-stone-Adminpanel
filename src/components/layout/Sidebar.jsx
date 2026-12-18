@@ -140,7 +140,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(84vw,280px)] flex-col justify-between border-r border-slate-800 bg-[#0F172A] text-slate-100 transition-transform duration-300 ease-in-out select-none
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(84vw,280px)] flex-col justify-between border-r border-slate-200 bg-white text-[#1E293B] transition-transform duration-300 ease-in-out select-none
           lg:static lg:translate-x-0 lg:w-[250px] lg:z-auto
           ${mobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full lg:translate-x-0'}
         `}
@@ -148,9 +148,9 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
         {/* Top Half: Header & Nav */}
         <div className="flex flex-col flex-1 min-h-0">
           {/* Header */}
-          <div className="h-[70px] px-5 border-b border-slate-800/90 flex items-center justify-between">
+          <div className="h-[70px] px-5 border-b border-slate-200 flex items-center justify-between bg-white">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded-lg border border-slate-700/60 bg-white flex items-center justify-center p-1 flex-shrink-0 shadow-xs">
+              <div className="w-10 h-10 rounded-lg border border-slate-200 bg-white flex items-center justify-center p-1 flex-shrink-0 shadow-2xs">
                 <img
                   src="/logo.png"
                   alt="NS Stone Logo"
@@ -160,11 +160,11 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[16px] font-bold text-white leading-none tracking-tight truncate">
+                  <span className="text-[16px] font-bold text-[#0F172A] leading-none tracking-tight truncate">
                     NS Stone
                   </span>
                 </div>
-                <p className="text-[12px] font-normal text-slate-400 leading-tight truncate mt-1">
+                <p className="text-[12px] font-normal text-slate-500 leading-tight truncate mt-1">
                   Chemicals Catalog
                 </p>
               </div>
@@ -173,7 +173,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
             {/* Mobile Close Button */}
             <button
               onClick={onClose}
-              className="h-11 w-11 rounded text-slate-400 hover:text-white hover:bg-slate-800 inline-flex items-center justify-center lg:hidden"
+              className="h-11 w-11 rounded text-slate-500 hover:text-[#0F172A] hover:bg-slate-100 inline-flex items-center justify-center lg:hidden"
               aria-label="Close menu"
               aria-expanded={mobileOpen}
             >
@@ -182,7 +182,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
           </div>
 
           {/* Navigation */}
-          <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-6">
+          <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-6 bg-white">
             {navSections.map((section, idx) => (
               <div key={idx}>
                 <div className="px-3 pb-2 text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
@@ -204,13 +204,13 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
                           if (onClose) onClose();
                         }}
                         className={`min-h-[44px] flex items-center justify-between gap-3 px-3 rounded-lg text-[14.5px] font-medium transition-colors ${isActive
-                          ? 'bg-blue-600/15 text-white border-l-[3px] border-blue-500 rounded-l-none font-semibold'
-                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
+                          ? 'bg-[#F0FDF4] text-[#15803D] border-l-[3px] border-[#16A34A] rounded-l-none font-semibold'
+                          : 'text-slate-600 hover:text-[#0F172A] hover:bg-slate-50'
                           }`}
                       >
                         <span className="flex items-center gap-3 min-w-0">
                           <Icon
-                            className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-blue-400' : 'text-slate-400'
+                            className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-[#16A34A]' : 'text-slate-400'
                               }`}
                           />
                           <span className="truncate">{item.name}</span>
@@ -233,26 +233,26 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
         </div>
 
         {/* Footer Area */}
-        <div className="border-t border-slate-800/90 p-3.5 space-y-2.5 bg-[#0F172A]">
+        <div className="border-t border-slate-200 p-3.5 space-y-2.5 bg-white">
           {/* Admin Profile */}
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(prev => !prev)}
-              className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/70 transition-colors text-left"
+              className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-slate-50 transition-colors text-left"
               aria-label="Admin Profile Menu"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-md bg-blue-500/15 text-blue-300 border border-blue-400/30 flex items-center justify-center font-bold text-[13px] flex-shrink-0">
+                <div className="w-8 h-8 rounded-md bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0] flex items-center justify-center font-bold text-[13px] flex-shrink-0">
                   {admin?.name?.charAt(0) || 'N'}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1">
-                    <span className="text-[13.5px] font-semibold text-white truncate leading-tight tracking-tight">
+                    <span className="text-[13.5px] font-semibold text-[#0F172A] truncate leading-tight tracking-tight">
                       {admin?.name || 'NS Admin'}
                     </span>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A] flex-shrink-0" />
                   </div>
-                  <span className="text-[11.5px] font-normal text-slate-400 truncate block leading-tight mt-0.5">
+                  <span className="text-[11.5px] font-normal text-slate-500 truncate block leading-tight mt-0.5">
                     {admin?.email || 'admin@nsstonechemicals.com'}
                   </span>
                 </div>
@@ -266,10 +266,10 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
 
             {/* Profile Dropdown */}
             {showProfileMenu && (
-              <div className="absolute bottom-full left-0 right-0 mb-1.5 bg-[#1E293B] border border-slate-700 rounded-lg shadow-lg py-1 z-20">
+              <div className="absolute bottom-full left-0 right-0 mb-1.5 bg-white border border-slate-200 rounded-lg shadow-md py-1 z-20">
                 <button
                   onClick={handleLogout}
-                  className="w-full px-3 py-2 text-left text-[13px] font-medium text-red-400 hover:bg-red-500/10 flex items-center gap-2"
+                  className="w-full px-3 py-2 text-left text-[13px] font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign out</span>

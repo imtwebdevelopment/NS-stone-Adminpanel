@@ -934,7 +934,7 @@ export default function ProductManagement() {
                 value={search}
                 onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
                 placeholder="Search products by title, SKU, brand..."
-                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
               />
             </div>
 
@@ -943,7 +943,7 @@ export default function ProductManagement() {
               <select
                 value={selectedCategory}
                 onChange={e => { setSelectedCategory(e.target.value); setCurrentPage(1); }}
-                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
               >
                 <option value="All">All Categories ({categories.length})</option>
                 {categories.map(c => (
@@ -960,7 +960,7 @@ export default function ProductManagement() {
               <select
                 value={selectedBrand}
                 onChange={e => { setSelectedBrand(e.target.value); setCurrentPage(1); }}
-                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
               >
                 <option value="All">All Brands ({brands.length})</option>
                 {brands.map(b => (
@@ -977,7 +977,7 @@ export default function ProductManagement() {
               <select
                 value={selectedStatus}
                 onChange={e => { setSelectedStatus(e.target.value); setCurrentPage(1); }}
-                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
               >
                 <option value="All">All Statuses</option>
                 <option value="Active">Active</option>
@@ -990,7 +990,7 @@ export default function ProductManagement() {
               <select
                 value={selectedStockStatus}
                 onChange={e => { setSelectedStockStatus(e.target.value); setCurrentPage(1); }}
-                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
               >
                 <option value="All">All Stock Levels</option>
                 <option value="In Stock">In Stock</option>
@@ -1022,7 +1022,7 @@ export default function ProductManagement() {
 
             <button
               onClick={openAddModal}
-              className="h-[40px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13.5px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer"
+              className="h-[40px] px-4 bg-[#16A34A] hover:bg-[#15803D] text-white text-[13.5px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer"
             >
               <Plus className="w-4 h-4 text-white" />
               <span>Add Product</span>
@@ -1202,7 +1202,7 @@ export default function ProductManagement() {
                             <button
                               type="button"
                               onClick={() => startStockEdit(p)}
-                              className="inline-flex min-h-9 items-center text-[12px] font-semibold text-[#2563EB] hover:underline"
+                              className="inline-flex min-h-9 items-center text-[12px] font-semibold text-[#16A34A] hover:underline"
                             >
                               Edit Stock
                             </button>
@@ -1310,7 +1310,7 @@ export default function ProductManagement() {
                     required
                     value={formData.name}
                     onChange={e => setFormData({ ...formData, name: e.target.value })}
-                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                   />
                 </div>
 
@@ -1333,7 +1333,7 @@ export default function ProductManagement() {
                           );
                           setFormData({ ...formData, category, brand: selectedBrand?.name || '' });
                         }}
-                        className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                        className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
                       >
                         {categories.map(c => (
                           <option key={c._id || c.slug} value={c.slug || c.name}>
@@ -1354,7 +1354,7 @@ export default function ProductManagement() {
                       <select
                         value={formData.brand}
                         onChange={e => setFormData({ ...formData, brand: e.target.value })}
-                        className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
+                        className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
                       >
                         <option value="">No identifiable brand</option>
                         {applicableBrands.map(brand => (
@@ -1375,7 +1375,7 @@ export default function ProductManagement() {
                       value={formData.sku}
                       onChange={e => setFormData({ ...formData, sku: e.target.value })}
                       placeholder="Leave blank if unavailable"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                     />
                   </div>
 
@@ -1404,7 +1404,7 @@ export default function ProductManagement() {
                         });
                       }}
                       placeholder="2500"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                     />
                   </div>
 
@@ -1431,7 +1431,7 @@ export default function ProductManagement() {
                         });
                       }}
                       placeholder="2000"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                     />
                   </div>
 
@@ -1461,7 +1461,7 @@ export default function ProductManagement() {
                       value={formData.stock}
                       onChange={e => setFormData({ ...formData, stock: e.target.value })}
                       placeholder="Catalog default"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                     />
                   </div>
 
@@ -1477,7 +1477,7 @@ export default function ProductManagement() {
                       value={formData.deliveryCharge}
                       onChange={e => setFormData({ ...formData, deliveryCharge: e.target.value })}
                       placeholder="0 for Free Delivery"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                     />
                   </div>
                 </div>
@@ -1492,7 +1492,7 @@ export default function ProductManagement() {
                     value={formData.shortDescription}
                     onChange={e => setFormData({ ...formData, shortDescription: e.target.value })}
                     placeholder="e.g. High-performance polymer-modified tile adhesive"
-                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                   />
                 </div>
 
@@ -1530,7 +1530,7 @@ export default function ProductManagement() {
                           description: e.target.value
                         })}
                         placeholder="Comprehensive overview of formulation, core performance, and surface compatibility..."
-                        className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                        className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                       />
                     </div>
                   </div>
@@ -1558,7 +1558,7 @@ export default function ProductManagement() {
                           applicationsInfo: { ...formData.applicationsInfo, description: e.target.value }
                         })}
                         placeholder="Suitable for interior and exterior stone surfaces, marble countertops, vitrified tiles..."
-                        className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                        className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                       />
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -1574,7 +1574,7 @@ export default function ProductManagement() {
                             applicationsInfo: { ...formData.applicationsInfo, uses: e.target.value }
                           })}
                           placeholder="Marble floor polishing&#10;Granite edge sealing&#10;Tile joint grouting"
-                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                         />
                       </div>
                       <div>
@@ -1589,7 +1589,7 @@ export default function ProductManagement() {
                             applicationsInfo: { ...formData.applicationsInfo, instructions: e.target.value }
                           })}
                           placeholder="Apply evenly with a clean microfiber cloth or floor pad. Allow 15 minutes to penetrate before buffing."
-                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                         />
                       </div>
                     </div>
@@ -1618,7 +1618,7 @@ export default function ProductManagement() {
                           keyFeatures: e.target.value
                         })}
                         placeholder="High gloss mirror finish on marble&#10;UV-resistant protective barrier&#10;Non-yellowing formulation"
-                        className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                        className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                       />
                     </div>
                   </div>
@@ -1637,7 +1637,7 @@ export default function ProductManagement() {
                       <button
                         type="button"
                         onClick={addSpecRow}
-                        className="text-[12px] bg-[#2563EB] text-white px-2.5 py-1 rounded font-semibold hover:bg-amber-700 transition-colors cursor-pointer"
+                        className="text-[12px] bg-[#16A34A] text-white px-2.5 py-1 rounded font-semibold hover:bg-amber-700 transition-colors cursor-pointer"
                       >
                         + Add Spec Row
                       </button>
@@ -1656,14 +1656,14 @@ export default function ProductManagement() {
                               placeholder="Spec Name (e.g. Weight, Coverage)"
                               value={spec.name}
                               onChange={e => updateSpecRow(sIdx, 'name', e.target.value)}
-                              className="flex-1 h-[36px] bg-[#F8FAFC] text-[13px] text-[#1E293B] px-3 rounded border border-[#E2E8F0] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                              className="flex-1 h-[36px] bg-[#F8FAFC] text-[13px] text-[#1E293B] px-3 rounded border border-[#E2E8F0] focus:outline-none focus:border-[#16A34A] focus:bg-white"
                             />
                             <input
                               type="text"
                               placeholder="Value (e.g. 20 KG, 150 sq ft)"
                               value={spec.value}
                               onChange={e => updateSpecRow(sIdx, 'value', e.target.value)}
-                              className="flex-1 h-[36px] bg-[#F8FAFC] text-[13px] text-[#1E293B] px-3 rounded border border-[#E2E8F0] focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                              className="flex-1 h-[36px] bg-[#F8FAFC] text-[13px] text-[#1E293B] px-3 rounded border border-[#E2E8F0] focus:outline-none focus:border-[#16A34A] focus:bg-white"
                             />
                             <button
                               type="button"
@@ -1702,7 +1702,7 @@ export default function ProductManagement() {
                             shippingReturns: { ...formData.shippingReturns, shipping: e.target.value }
                           })}
                           placeholder="Dispatched within 24–48 hours from authorized regional hub..."
-                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                         />
                       </div>
                       <div>
@@ -1717,7 +1717,7 @@ export default function ProductManagement() {
                             shippingReturns: { ...formData.shippingReturns, delivery: e.target.value }
                           })}
                           placeholder="Doorstep delivery in 2–4 days for metro cities, 4–7 days nationwide..."
-                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                         />
                       </div>
                       <div>
@@ -1732,7 +1732,7 @@ export default function ProductManagement() {
                             shippingReturns: { ...formData.shippingReturns, returns: e.target.value }
                           })}
                           placeholder="7-Day hassle-free return on unopened containers with intact seal..."
-                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                         />
                       </div>
                       <div>
@@ -1747,7 +1747,7 @@ export default function ProductManagement() {
                             shippingReturns: { ...formData.shippingReturns, warranty: e.target.value }
                           })}
                           placeholder="100% Genuine manufacturer authentic chemical warranty..."
-                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:bg-white"
+                          className="w-full p-2.5 bg-[#F8FAFC] text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:bg-white"
                         />
                       </div>
                     </div>
@@ -1776,7 +1776,7 @@ export default function ProductManagement() {
                           }
                           setShowVariationTypeMenu(prev => !prev);
                         }}
-                        className="px-4 py-2 rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold shadow-sm cursor-pointer transition-colors"
+                        className="px-4 py-2 rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-[13px] font-semibold shadow-sm cursor-pointer transition-colors"
                       >
                         + Add Attribute
                       </button>
@@ -1806,7 +1806,7 @@ export default function ProductManagement() {
                                 className={`w-full text-left px-3.5 py-2 text-[13px] font-medium transition-colors flex items-center justify-between ${
                                   alreadyAdded
                                     ? 'text-[#94A3B8] bg-[#F8FAFC] cursor-not-allowed'
-                                    : 'text-[#1E293B] hover:bg-[#EFF6FF] hover:text-[#2563EB] cursor-pointer'
+                                    : 'text-[#1E293B] hover:bg-[#F0FDF4] hover:text-[#16A34A] cursor-pointer'
                                 }`}
                               >
                                 <span>{type}</span>
@@ -1853,7 +1853,7 @@ export default function ProductManagement() {
                                     placeholder="Enter custom variation name"
                                     value={attr.name || ''}
                                     onChange={e => updateCustomAttributeName(attrIdx, e.target.value)}
-                                    className="h-[34px] px-3 bg-white text-[#1E293B] text-[13px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB]"
+                                    className="h-[34px] px-3 bg-white text-[#1E293B] text-[13px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A]"
                                   />
                                 )}
                               </div>
@@ -1931,7 +1931,7 @@ export default function ProductManagement() {
                                       setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000' } }));
                                     }
                                   }}
-                                  className="flex-1 min-w-[180px] h-[34px] px-3 bg-white text-[#1E293B] text-[13px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB]"
+                                  className="flex-1 min-w-[180px] h-[34px] px-3 bg-white text-[#1E293B] text-[13px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A]"
                                 />
                                 {isColour && (
                                   <div className="flex items-center gap-1.5 h-[34px] px-2 bg-white rounded-md border border-[#E2E8F0]">
@@ -1972,7 +1972,7 @@ export default function ProductManagement() {
                                     });
                                     setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000' } }));
                                   }}
-                                  className="px-3 h-[34px] rounded-md bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[12.5px] font-semibold cursor-pointer"
+                                  className="px-3 h-[34px] rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-[12.5px] font-semibold cursor-pointer"
                                 >
                                   + Add
                                 </button>
@@ -2052,7 +2052,7 @@ export default function ProductManagement() {
                                     step="0.01"
                                     value={v.price ?? ''}
                                     onChange={e => updateCombinationRow(i, 'price', e.target.value)}
-                                    className="w-24 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#2563EB]"
+                                    className="w-24 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#16A34A]"
                                   />
                                 </td>
                                 <td className="px-2 py-1.5">
@@ -2062,7 +2062,7 @@ export default function ProductManagement() {
                                     step="0.01"
                                     value={v.originalPrice ?? ''}
                                     onChange={e => updateCombinationRow(i, 'originalPrice', e.target.value)}
-                                    className="w-24 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#2563EB]"
+                                    className="w-24 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#16A34A]"
                                   />
                                 </td>
                                 <td className="px-3 py-1.5 whitespace-nowrap">
@@ -2083,7 +2083,7 @@ export default function ProductManagement() {
                                     step="1"
                                     value={v.stock ?? ''}
                                     onChange={e => updateCombinationRow(i, 'stock', e.target.value)}
-                                    className="w-20 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#2563EB]"
+                                    className="w-20 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#16A34A]"
                                   />
                                 </td>
                                 <td className="px-2 py-1.5">
@@ -2091,12 +2091,12 @@ export default function ProductManagement() {
                                     type="text"
                                     value={v.sku || ''}
                                     onChange={e => updateCombinationRow(i, 'sku', e.target.value)}
-                                    className="w-28 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#2563EB]"
+                                    className="w-28 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#16A34A]"
                                   />
                                 </td>
                                 <td className="px-2 py-1.5">
                                   <div className="flex items-center gap-1.5">
-                                    <label className="px-2 py-1 rounded border border-dashed border-[#CBD5E1] hover:border-[#2563EB] bg-[#F8FAFC] text-[11px] text-[#64748B] cursor-pointer whitespace-nowrap">
+                                    <label className="px-2 py-1 rounded border border-dashed border-[#CBD5E1] hover:border-[#16A34A] bg-[#F8FAFC] text-[11px] text-[#64748B] cursor-pointer whitespace-nowrap">
                                       <span>{(v.image?.data || (typeof v.image === 'string' && v.image)) ? 'Change' : 'Upload'}</span>
                                       <input
                                         type="file"
@@ -2183,7 +2183,7 @@ export default function ProductManagement() {
                       </span>
                     </div>
                     <div className="flex items-center gap-3">
-                      <label className="flex-1 flex flex-col items-center justify-center p-4 border border-dashed border-[#E2E8F0] hover:border-[#2563EB] rounded-md cursor-pointer bg-[#F8FAFC] transition-colors">
+                      <label className="flex-1 flex flex-col items-center justify-center p-4 border border-dashed border-[#E2E8F0] hover:border-[#16A34A] rounded-md cursor-pointer bg-[#F8FAFC] transition-colors">
                         <Upload className="w-4 h-4 text-[#64748B] mb-1" />
                         <span className="text-[12.5px] text-[#64748B] font-medium">Click to browse primary image</span>
                         <span className="text-[11px] text-[#94A3B8]">JPG, PNG, WebP up to 8MB</span>
@@ -2191,7 +2191,7 @@ export default function ProductManagement() {
                       </label>
 
                       {imagePreview && (
-                        <div className="relative w-20 h-20 rounded-lg border-2 border-[#2563EB] overflow-hidden bg-white p-1 shadow-2xs flex-shrink-0">
+                        <div className="relative w-20 h-20 rounded-lg border-2 border-[#16A34A] overflow-hidden bg-white p-1 shadow-2xs flex-shrink-0">
                           <img src={imagePreview} alt="Primary Preview" className="w-full h-full object-contain" />
                           <button
                             type="button"
@@ -2220,7 +2220,7 @@ export default function ProductManagement() {
                         Gallery / Multi-angle Previews ({additionalPreviews.length})
                       </span>
                     </div>
-                    <label className="w-full flex flex-col items-center justify-center p-4 border border-dashed border-[#E2E8F0] hover:border-[#2563EB] rounded-md cursor-pointer bg-[#F8FAFC] transition-colors">
+                    <label className="w-full flex flex-col items-center justify-center p-4 border border-dashed border-[#E2E8F0] hover:border-[#16A34A] rounded-md cursor-pointer bg-[#F8FAFC] transition-colors">
                       <Upload className="w-4 h-4 text-[#64748B] mb-1" />
                       <span className="text-[12.5px] text-[#64748B] font-medium">Click to select multiple additional images</span>
                       <span className="text-[11px] text-[#94A3B8]">Select one or multiple files at once</span>
@@ -2277,7 +2277,7 @@ export default function ProductManagement() {
                       type="checkbox"
                       checked={formData.isActive}
                       onChange={e => setFormData({ ...formData, isActive: e.target.checked })}
-                      className="rounded text-[#2563EB] focus:ring-0 w-4 h-4"
+                      className="rounded text-[#16A34A] focus:ring-0 w-4 h-4"
                     />
                     <span>Active in Store</span>
                   </label>
@@ -2287,7 +2287,7 @@ export default function ProductManagement() {
                       type="checkbox"
                       checked={formData.isFeatured}
                       onChange={e => setFormData({ ...formData, isFeatured: e.target.checked })}
-                      className="rounded text-[#2563EB] focus:ring-0 w-4 h-4"
+                      className="rounded text-[#16A34A] focus:ring-0 w-4 h-4"
                     />
                     <span>Featured Item</span>
                   </label>
@@ -2297,7 +2297,7 @@ export default function ProductManagement() {
                       type="checkbox"
                       checked={formData.isBestSeller}
                       onChange={e => setFormData({ ...formData, isBestSeller: e.target.checked })}
-                      className="rounded text-[#2563EB] focus:ring-0 w-4 h-4"
+                      className="rounded text-[#16A34A] focus:ring-0 w-4 h-4"
                     />
                     <span>Best Seller</span>
                   </label>
@@ -2314,7 +2314,7 @@ export default function ProductManagement() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="h-11 w-full rounded-md bg-[#2563EB] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50 sm:h-[40px] sm:w-auto"
+                    className="h-11 w-full rounded-md bg-[#16A34A] px-4 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#15803D] disabled:opacity-50 sm:h-[40px] sm:w-auto"
                   >
                     {submitting ? 'Saving...' : editingProduct ? 'Update Product' : 'Create Product'}
                   </button>

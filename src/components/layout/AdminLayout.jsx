@@ -26,7 +26,7 @@ export default function AdminLayout() {
   }, []);
 
   return (
-    <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-[#F1F5F9] text-[#0F172A]">
+    <div className="flex h-[100dvh] min-h-0 overflow-hidden bg-[#F8FAFC] text-[#0F172A]">
       <Sidebar
         mobileOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}

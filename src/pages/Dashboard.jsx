@@ -77,7 +77,7 @@ export default function Dashboard() {
 
             <Link
               to="/products?action=new"
-              className="flex-1 sm:flex-none h-[40px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13.5px] font-semibold rounded-lg shadow-xs transition-colors inline-flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none h-[40px] px-4 bg-[#16A34A] hover:bg-[#15803D] text-white text-[13.5px] font-semibold rounded-lg shadow-xs transition-colors inline-flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4 text-white" />
               <span>Add Product</span>
@@ -92,7 +92,7 @@ export default function Dashboard() {
             <div>
               <div className="flex items-center justify-between text-[#64748B] mb-2">
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">Total Categories</span>
-                <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center">
                   <Layers className="w-4 h-4" />
                 </div>
               </div>
@@ -100,7 +100,7 @@ export default function Dashboard() {
                 {loading ? <span className="inline-block h-8 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : categories.length}
               </p>
             </div>
-            <Link to="/categories" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
+            <Link to="/categories" className="text-[13.5px] font-semibold text-[#16A34A] hover:text-[#15803D] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
               <span>Manage Categories</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -119,7 +119,7 @@ export default function Dashboard() {
                 {loading ? <span className="inline-block h-8 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : products.length}
               </p>
             </div>
-            <Link to="/products" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
+            <Link to="/products" className="text-[13.5px] font-semibold text-[#16A34A] hover:text-[#15803D] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
               <span>Manage Products</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -148,7 +148,7 @@ export default function Dashboard() {
             <div>
               <div className="flex items-center justify-between text-[#64748B] mb-2">
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">Brand Coverage</span>
-                <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
                   <Tag className="w-4 h-4" />
                 </div>
               </div>
@@ -156,7 +156,7 @@ export default function Dashboard() {
                 {loading ? <span className="inline-block h-8 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : new Set(products.map(p => p.brand).filter(Boolean)).size}
               </p>
             </div>
-            <Link to="/brands" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
+            <Link to="/brands" className="text-[13.5px] font-semibold text-[#16A34A] hover:text-[#15803D] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
               <span>Manage Brands</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -194,7 +194,7 @@ export default function Dashboard() {
             </div>
             <Link
               to="/products"
-              className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1"
+              className="text-[13.5px] font-semibold text-[#16A34A] hover:text-[#15803D] hover:underline inline-flex items-center gap-1"
             >
               <span>View all products</span>
               <ArrowRight className="w-4 h-4" />
@@ -277,7 +277,7 @@ export default function Dashboard() {
                       <td className="px-5 py-3.5 text-right">
                         <Link
                           to="/products"
-                          className="text-[13px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
+                          className="text-[13px] font-semibold text-[#16A34A] hover:text-[#15803D] hover:underline"
                         >
                           Edit
                         </Link>
