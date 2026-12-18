@@ -11,7 +11,8 @@ import {
   X,
   AlertCircle,
   ChevronDown,
-  IndianRupee
+  IndianRupee,
+  Layers
 } from 'lucide-react';
 import Topbar from '../components/layout/Topbar';
 import PageLoader from '../components/common/PageLoader';
@@ -914,6 +915,20 @@ export default function ProductManagement() {
     return brand.categories.includes(formData.category);
   });
 
+  const activeProductsCount = products.filter(p => p.isActive !== false).length;
+  const draftProductsCount = products.length - activeProductsCount;
+  const totalStockUnits = products.reduce(
+    (sum, p) => sum + (Number.isSafeInteger(p.stock) && p.stock > 0 ? p.stock : 0),
+    0
+  );
+  const outOfStockCount = products.filter(
+    p => getProductStockStatus(p.stock) === 'Out of Stock'
+  ).length;
+  const lowOrCriticalCount = products.filter(p => {
+    const status = getProductStockStatus(p.stock);
+    return status === 'Out of Stock' || status === 'Critical Stock' || status === 'Low Stock';
+  }).length;
+
   return (
     <div className="flex-1 flex flex-col min-h-full">
       <Topbar
@@ -923,6 +938,69 @@ export default function ProductManagement() {
       />
 
       <main className="min-w-0 p-3.5 sm:p-6 lg:p-8 space-y-6 flex-1 max-w-7xl w-full mx-auto">
+        {/* Product Dashboard Summary */}
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-2">
+              <span className="text-[12px] font-semibold uppercase tracking-wider">Total Products</span>
+              <div className="w-8 h-8 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center">
+                <Package className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-[28px] font-bold text-[#0F172A] tracking-tight leading-tight">
+              {loading ? <span className="inline-block h-7 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : products.length}
+            </p>
+            <p className="text-[12.5px] text-slate-500 mt-2">
+              {categories.length} categories • {brands.length} brands
+            </p>
+          </div>
+
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-2">
+              <span className="text-[12px] font-semibold uppercase tracking-wider">Active in Store</span>
+              <div className="w-8 h-8 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center">
+                <CheckCircle2 className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-[28px] font-bold text-[#15803D] tracking-tight leading-tight">
+              {loading ? <span className="inline-block h-7 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : activeProductsCount}
+            </p>
+            <p className="text-[12.5px] text-slate-500 mt-2">
+              {draftProductsCount} draft / inactive
+            </p>
+          </div>
+
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-2">
+              <span className="text-[12px] font-semibold uppercase tracking-wider">Total Stock Units</span>
+              <div className="w-8 h-8 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center">
+                <Layers className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-[28px] font-bold text-[#0F172A] tracking-tight leading-tight">
+              {loading ? <span className="inline-block h-7 w-16 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : totalStockUnits.toLocaleString('en-IN')}
+            </p>
+            <p className="text-[12.5px] text-slate-500 mt-2">
+              Available inventory balance
+            </p>
+          </div>
+
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+            <div className="flex items-center justify-between text-slate-500 mb-2">
+              <span className="text-[12px] font-semibold uppercase tracking-wider">Low / Out of Stock</span>
+              <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                <AlertCircle className="w-4 h-4" />
+              </div>
+            </div>
+            <p className="text-[28px] font-bold text-amber-700 tracking-tight leading-tight">
+              {loading ? <span className="inline-block h-7 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : lowOrCriticalCount}
+            </p>
+            <p className="text-[12.5px] text-slate-500 mt-2">
+              {outOfStockCount} out of stock
+            </p>
+          </div>
+        </div>
+
         {/* Search & Multi-Filter Bar */}
         <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-3 bg-white p-4 sm:p-5 rounded-lg border border-[#E2E8F0]">
           <div className="flex-1 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
