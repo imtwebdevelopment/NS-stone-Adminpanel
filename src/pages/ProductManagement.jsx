@@ -1105,9 +1105,9 @@ export default function ProductManagement() {
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3.5">
                           <div className="w-10 h-10 rounded-md border border-[#E2E8F0] bg-white p-0.5 flex items-center justify-center overflow-hidden flex-shrink-0">
-                            {p.image ? (
+                            {(p.image || p.primaryImage) ? (
                               <img
-                                src={p.image}
+                                src={p.image || p.primaryImage}
                                 alt={p.name}
                                 className="w-full h-full object-contain"
                                 onError={(e) => {
