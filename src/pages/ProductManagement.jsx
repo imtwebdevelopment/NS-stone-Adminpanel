@@ -1542,22 +1542,6 @@ export default function ProductManagement() {
                       className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                     />
                   </div>
-
-                  {/* Delivery Charge */}
-                  <div>
-                    <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
-                      Delivery Charge (₹)
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="any"
-                      value={formData.deliveryCharge}
-                      onChange={e => setFormData({ ...formData, deliveryCharge: e.target.value })}
-                      placeholder="0 for Free Delivery"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
-                    />
-                  </div>
                 </div>
 
                 {/* Short Description */}
