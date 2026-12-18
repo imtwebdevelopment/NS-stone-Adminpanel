@@ -21,7 +21,8 @@ import {
   CreditCard,
   Calendar,
   Check,
-  Ban
+  Ban,
+  IndianRupee
 } from 'lucide-react';
 import { fetchAdminOrders, updateAdminOrderStatus, resolveImageUrl } from '../services/adminApi';
 
@@ -174,6 +175,28 @@ export default function OrderManagement() {
     }
   };
 
+  const orderStats = useMemo(() => {
+    const totalOrders = orders.length;
+    const deliveredOrders = orders.filter(o => o.orderStatus === 'Delivered').length;
+    const cancelledOrders = orders.filter(o => o.orderStatus === 'Cancelled').length;
+    const activeOrders = orders.filter(
+      o => o.orderStatus !== 'Delivered' && o.orderStatus !== 'Cancelled'
+    ).length;
+    const totalRevenue = orders
+      .filter(o => o.orderStatus !== 'Cancelled')
+      .reduce((sum, o) => sum + (Number(o.totalPrice) || 0), 0);
+    const codOrders = orders.filter(o => o.paymentMethod === 'COD').length;
+
+    return {
+      totalOrders,
+      deliveredOrders,
+      cancelledOrders,
+      activeOrders,
+      totalRevenue,
+      codOrders
+    };
+  }, [orders]);
+
   return (
     <div className="p-4 sm:p-6 lg:p-8 space-y-6 font-['Plus_Jakarta_Sans',sans-serif] text-[#1e293b]">
       
@@ -201,6 +224,69 @@ export default function OrderManagement() {
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
         </button>
+      </div>
+
+      {/* Order Dashboard Summary */}
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-[12px] font-semibold uppercase tracking-wider">Total Orders</span>
+            <div className="w-8 h-8 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center">
+              <ShoppingBag className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-[28px] font-bold text-[#0F172A] tracking-tight leading-tight">
+            {loading ? <span className="inline-block h-7 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : orderStats.totalOrders}
+          </p>
+          <p className="text-[12.5px] text-slate-500 mt-2">
+            {orderStats.codOrders} COD • {Math.max(0, orderStats.totalOrders - orderStats.codOrders)} Online
+          </p>
+        </div>
+
+        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-[12px] font-semibold uppercase tracking-wider">Active Orders</span>
+            <div className="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <Clock className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-[28px] font-bold text-[#0F172A] tracking-tight leading-tight">
+            {loading ? <span className="inline-block h-7 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : orderStats.activeOrders}
+          </p>
+          <p className="text-[12.5px] text-slate-500 mt-2">
+            Pending confirmation or in transit
+          </p>
+        </div>
+
+        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-[12px] font-semibold uppercase tracking-wider">Delivered</span>
+            <div className="w-8 h-8 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center">
+              <CheckCircle2 className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-[28px] font-bold text-[#15803D] tracking-tight leading-tight">
+            {loading ? <span className="inline-block h-7 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : orderStats.deliveredOrders}
+          </p>
+          <p className="text-[12.5px] text-slate-500 mt-2">
+            {orderStats.cancelledOrders} cancelled
+          </p>
+        </div>
+
+        <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
+          <div className="flex items-center justify-between text-slate-500 mb-2">
+            <span className="text-[12px] font-semibold uppercase tracking-wider">Order Revenue</span>
+            <div className="w-8 h-8 rounded-lg bg-[#F0FDF4] text-[#16A34A] flex items-center justify-center">
+              <IndianRupee className="w-4 h-4" />
+            </div>
+          </div>
+          <p className="text-[28px] font-bold text-[#0F172A] tracking-tight leading-tight">
+            {loading ? <span className="inline-block h-7 w-20 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : `₹${orderStats.totalRevenue.toLocaleString('en-IN')}`}
+          </p>
+          <p className="text-[12.5px] text-slate-500 mt-2">
+            Excludes cancelled orders
+          </p>
+        </div>
       </div>
 
       {/* Filters Bar */}
@@ -244,7 +330,7 @@ export default function OrderManagement() {
               onClick={() => setStatusFilter(status)}
               className={`text-[13px] px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer whitespace-nowrap ${
                 statusFilter === status
-                  ? 'bg-slate-900 text-[#86EFAC] font-semibold shadow-xs'
+                  ? 'bg-[#16A34A] text-white font-semibold shadow-xs'
                   : 'bg-slate-100 text-slate-600 hover:bg-slate-200/80'
               }`}
             >
