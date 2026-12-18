@@ -54,7 +54,7 @@ export default function DeliveryManagement() {
   // Global settings
   const [settingsForm, setSettingsForm] = useState({
     defaultDeliveryCharge: '150',
-    freeDeliveryMinOrder: '1999',
+    freeDeliveryMinOrder: '',
     defaultEstimatedDelivery: 'Delivery in 2–5 days',
     allowUnlistedPincodes: true
   });
@@ -322,12 +322,12 @@ export default function DeliveryManagement() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Free Delivery Min Subtotal (₹)
+              Free Delivery Min Subtotal (₹) <span className="font-normal text-slate-400">(Optional)</span>
             </label>
             <input
               type="number"
               min="0"
-              placeholder="Leave blank to disable"
+              placeholder="Optional (blank or 0 = disabled)"
               value={settingsForm.freeDeliveryMinOrder}
               onChange={e => setSettingsForm(prev => ({ ...prev, freeDeliveryMinOrder: e.target.value }))}
               className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
@@ -405,11 +405,13 @@ export default function DeliveryManagement() {
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-slate-700 mb-1">Free Delivery Min (₹)</label>
+                <label className="block text-xs font-semibold text-slate-700 mb-1">
+                  Free Delivery Min (₹) <span className="font-normal text-slate-400">(Optional)</span>
+                </label>
                 <input
                   type="number"
                   min="0"
-                  placeholder="Inherit global"
+                  placeholder="Optional (blank = inherit, 0 = disable)"
                   value={zoneForm.freeDeliveryMinOrder}
                   onChange={e => setZoneForm(prev => ({ ...prev, freeDeliveryMinOrder: e.target.value }))}
                   className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
@@ -500,7 +502,11 @@ export default function DeliveryManagement() {
                       </td>
                       <td className="py-2.5 px-3 font-semibold">₹{Number(z.deliveryCharge || 0)}</td>
                       <td className="py-2.5 px-3 text-slate-600">
-                        {z.freeDeliveryMinOrder != null ? `₹${z.freeDeliveryMinOrder}` : 'Global'}
+                        {z.freeDeliveryMinOrder === 0
+                          ? 'Disabled'
+                          : z.freeDeliveryMinOrder != null
+                            ? `₹${z.freeDeliveryMinOrder}`
+                            : 'Global'}
                       </td>
                       <td className="py-2.5 px-3">
                         <span
@@ -632,11 +638,13 @@ export default function DeliveryManagement() {
               />
             </div>
             <div>
-              <label className="block text-xs font-semibold text-slate-700 mb-1">Free Delivery Min (₹)</label>
+              <label className="block text-xs font-semibold text-slate-700 mb-1">
+                Free Delivery Min (₹) <span className="font-normal text-slate-400">(Optional)</span>
+              </label>
               <input
                 type="number"
                 min="0"
-                placeholder="Inherit zone/global"
+                placeholder="Optional (blank = inherit, 0 = disable)"
                 value={pincodeForm.freeDeliveryMinOrder}
                 onChange={e => setPincodeForm(prev => ({ ...prev, freeDeliveryMinOrder: e.target.value }))}
                 className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm"
@@ -739,11 +747,15 @@ export default function DeliveryManagement() {
                     <td className="py-2.5 px-3 text-slate-700">{p.zone?.name || '—'}</td>
                     <td className="py-2.5 px-3 font-medium text-slate-800">{effectiveCharge}</td>
                     <td className="py-2.5 px-3 text-slate-600">
-                      {p.freeDeliveryMinOrder != null
-                        ? `₹${p.freeDeliveryMinOrder}`
-                        : p.zone?.freeDeliveryMinOrder != null
-                          ? `₹${p.zone.freeDeliveryMinOrder} (Zone)`
-                          : 'Global'}
+                      {p.freeDeliveryMinOrder === 0
+                        ? 'Disabled'
+                        : p.freeDeliveryMinOrder != null
+                          ? `₹${p.freeDeliveryMinOrder}`
+                          : p.zone?.freeDeliveryMinOrder === 0
+                            ? 'Disabled (Zone)'
+                            : p.zone?.freeDeliveryMinOrder != null
+                              ? `₹${p.zone.freeDeliveryMinOrder} (Zone)`
+                              : 'Global'}
                     </td>
                     <td className="py-2.5 px-3">
                       <button
