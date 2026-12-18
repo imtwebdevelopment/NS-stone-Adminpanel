@@ -122,6 +122,7 @@ export default function ProductManagement() {
     discountPrice: '',
     discountPercentage: '',
     mrp: '',
+    deliveryCharge: '0',
     stock: '50',
     size: '',
     weight: '',
@@ -326,6 +327,7 @@ export default function ProductManagement() {
       discountPrice: discountPrice,
       discountPercentage: discountPct,
       mrp: prod.mrp ?? '',
+      deliveryCharge: prod.deliveryCharge ?? 0,
       stock: prod.stock ?? '',
       size: prod.size || '',
       weight: prod.weight || '',
@@ -748,6 +750,9 @@ export default function ProductManagement() {
           warranty: formData.shippingReturns?.warranty?.trim() || ''
         },
         mrp: formData.mrp === '' ? (formData.discountPrice ? Number(formData.price) : null) : Number(formData.mrp),
+        deliveryCharge: formData.deliveryCharge === '' || formData.deliveryCharge === null || formData.deliveryCharge === undefined
+          ? 0
+          : Math.max(0, Number(formData.deliveryCharge) || 0),
         stock: enteredStock,
         attributes: (formData.attributes || [])
           .map((attr, idx) => ({
@@ -1148,6 +1153,11 @@ export default function ProductManagement() {
                               ? `₹${Number(p.discountPrice).toLocaleString('en-IN')}`
                               : '—'}
                           </div>
+                          <div className="text-[11.5px] text-[#64748B]">
+                            Delivery: {Number(p.deliveryCharge) > 0
+                              ? `₹${Number(p.deliveryCharge).toLocaleString('en-IN')}`
+                              : 'Free'}
+                          </div>
                           {p.variants?.length > 1 && (
                             <span className="text-[12px] text-[#64748B] block mt-0.5">{p.variants.length} options</span>
                           )}
@@ -1451,6 +1461,22 @@ export default function ProductManagement() {
                       value={formData.stock}
                       onChange={e => setFormData({ ...formData, stock: e.target.value })}
                       placeholder="Catalog default"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
+                    />
+                  </div>
+
+                  {/* Delivery Charge */}
+                  <div>
+                    <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
+                      Delivery Charge (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="any"
+                      value={formData.deliveryCharge}
+                      onChange={e => setFormData({ ...formData, deliveryCharge: e.target.value })}
+                      placeholder="0 for Free Delivery"
                       className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                     />
                   </div>
