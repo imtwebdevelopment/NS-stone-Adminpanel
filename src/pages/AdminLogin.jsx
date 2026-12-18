@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Lock, Mail, Eye, EyeOff, AlertCircle } from 'lucide-react';
+import { Lock, Mail, Eye, EyeOff, AlertCircle, Loader2 } from 'lucide-react';
 import { useAdminAuth } from '../context/AdminAuthContext';
 
 export default function AdminLogin() {
@@ -104,9 +104,10 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-[42px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-lg shadow-xs transition-colors duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50"
+            className="w-full h-[42px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-lg shadow-xs transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
           >
-            {loading ? 'Authenticating...' : 'Sign In to Portal'}
+            {loading && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
+            <span>{loading ? 'Authenticating...' : 'Sign In to Portal'}</span>
           </button>
         </form>
       </div>

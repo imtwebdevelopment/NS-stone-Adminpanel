@@ -8,6 +8,7 @@ import {
   Tag
 } from 'lucide-react';
 import Topbar from '../components/layout/Topbar';
+import { LoadingSpinner } from '../components/common/PageLoader';
 import { fetchAdminCategories, fetchAdminProducts } from '../services/adminApi';
 import { getProductStockStatus } from '../utils/productStock';
 
@@ -96,7 +97,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
-                {loading ? '...' : categories.length}
+                {loading ? <span className="inline-block h-8 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : categories.length}
               </p>
             </div>
             <Link to="/categories" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
@@ -115,7 +116,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
-                {loading ? '...' : products.length}
+                {loading ? <span className="inline-block h-8 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : products.length}
               </p>
             </div>
             <Link to="/products" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
@@ -134,7 +135,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
-                {loading ? '...' : activeProducts.length}
+                {loading ? <span className="inline-block h-8 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : activeProducts.length}
               </p>
             </div>
             <div className="text-[13px] text-[#64748B] mt-5 pt-3.5 border-t border-slate-100">
@@ -152,7 +153,7 @@ export default function Dashboard() {
                 </div>
               </div>
               <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
-                {loading ? '...' : new Set(products.map(p => p.brand).filter(Boolean)).size}
+                {loading ? <span className="inline-block h-8 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : new Set(products.map(p => p.brand).filter(Boolean)).size}
               </p>
             </div>
             <Link to="/brands" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
@@ -176,7 +177,9 @@ export default function Dashboard() {
             ].map(item => (
               <div key={item.label} className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
                 <p className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">{item.label}</p>
-                <p className={`text-[28px] font-bold mt-2 ${item.color}`}>{loading ? '...' : item.value}</p>
+                <p className={`text-[28px] font-bold mt-2 ${item.color}`}>
+                  {loading ? <span className="inline-block h-7 w-14 rounded-md bg-slate-200/80 animate-pulse align-middle" /> : item.value}
+                </p>
               </div>
             ))}
           </div>
@@ -213,8 +216,11 @@ export default function Dashboard() {
               <tbody className="divide-y divide-[#E2E8F0] text-[#1E293B]">
                 {loading ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-10 text-center text-[14px] text-[#64748B]">
-                      Loading records...
+                    <td colSpan={6} className="px-5 py-12 text-center text-[14px] text-[#64748B]">
+                      <div className="flex flex-col items-center justify-center gap-2.5">
+                        <LoadingSpinner size="md" />
+                        <span>Loading records...</span>
+                      </div>
                     </td>
                   </tr>
                 ) : recentProducts.length === 0 ? (

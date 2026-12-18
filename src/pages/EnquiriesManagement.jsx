@@ -18,6 +18,7 @@ import {
   UserCheck
 } from 'lucide-react';
 import Topbar from '../components/layout/Topbar';
+import PageLoader from '../components/common/PageLoader';
 import {
   fetchAdminEnquiries,
   fetchAdminEnquiryById,
@@ -255,11 +256,7 @@ export default function EnquiriesManagement() {
 
         {/* Enquiry Listing Table */}
         {loading ? (
-          <div className="space-y-2">
-            {[1, 2, 3, 4, 5].map(n => (
-              <div key={n} className="h-16 bg-white rounded-lg border border-[#E2E8F0] animate-pulse" />
-            ))}
-          </div>
+          <PageLoader label="Loading enquiries..." rows={5} />
         ) : enquiries.length === 0 ? (
           <div className="p-14 text-center bg-white rounded-lg border border-[#E2E8F0]">
             <Mail className="w-12 h-12 text-[#94A3B8] mx-auto mb-3" />

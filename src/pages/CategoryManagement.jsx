@@ -13,6 +13,7 @@ import {
   Upload
 } from 'lucide-react';
 import Topbar from '../components/layout/Topbar';
+import PageLoader from '../components/common/PageLoader';
 import {
   fetchAdminCategories,
   createAdminCategory,
@@ -255,11 +256,7 @@ export default function CategoryManagement() {
 
         {/* Categories Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-            {[1, 2, 3].map(n => (
-              <div key={n} className="h-44 bg-white rounded-lg border border-[#E2E8F0] animate-pulse" />
-            ))}
-          </div>
+          <PageLoader label="Loading categories..." rows={3} />
         ) : filteredCategories.length === 0 ? (
           <div className="bg-white rounded-lg border border-[#E2E8F0] p-12 text-center">
             <Layers className="w-10 h-10 text-[#94A3B8] mx-auto mb-3" />

@@ -13,6 +13,7 @@ import {
   Upload
 } from 'lucide-react';
 import Topbar from '../components/layout/Topbar';
+import PageLoader from '../components/common/PageLoader';
 import {
   fetchAdminBrands,
   fetchAdminCategories,
@@ -263,11 +264,7 @@ export default function BrandManagement() {
 
         {/* Brands Grid */}
         {loading ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
-            {[1, 2, 3, 4].map(n => (
-              <div key={n} className="h-44 bg-white rounded-lg border border-[#E2E8F0] animate-pulse" />
-            ))}
-          </div>
+          <PageLoader label="Loading brands..." rows={4} />
         ) : filteredBrands.length === 0 ? (
           <div className="p-12 text-center bg-white rounded-lg border border-[#E2E8F0]">
             <Tag className="w-10 h-10 text-[#94A3B8] mx-auto mb-3" />

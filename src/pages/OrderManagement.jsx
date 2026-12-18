@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import PageLoader from '../components/common/PageLoader';
 import {
   ShoppingBag,
   Search,
@@ -255,11 +256,7 @@ export default function OrderManagement() {
 
       {/* Orders Table & Cards */}
       {loading ? (
-        <div className="space-y-3">
-          {[1, 2, 3, 4].map(n => (
-            <div key={n} className="h-20 bg-white rounded-xl border border-slate-200 animate-pulse" />
-          ))}
-        </div>
+        <PageLoader label="Loading orders..." rows={4} />
       ) : error ? (
         <div className="p-6 bg-rose-50 border border-rose-200 rounded-xl text-center text-rose-700 text-[13px]">
           <AlertCircle className="w-6 h-6 mx-auto mb-2 text-rose-500" />

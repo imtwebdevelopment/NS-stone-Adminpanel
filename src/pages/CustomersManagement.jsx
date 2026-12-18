@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { useOutletContext } from 'react-router-dom';
+import PageLoader from '../components/common/PageLoader';
 import {
   Users,
   Search,
@@ -314,11 +315,7 @@ export default function CustomersManagement() {
 
         {/* 4. Customer Table */}
         {loading ? (
-          <div className="bg-white border border-[#E2E8F0] rounded-lg p-4 space-y-3">
-            {[1, 2, 3, 4, 5].map(n => (
-              <div key={n} className="h-14 bg-slate-100 rounded-md animate-pulse" />
-            ))}
-          </div>
+          <PageLoader label="Loading customers..." rows={5} />
         ) : customers.length === 0 ? (
           /* 8. Empty States */
           <div className="p-14 text-center bg-white rounded-lg border border-[#E2E8F0]">

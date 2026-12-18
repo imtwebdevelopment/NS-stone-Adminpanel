@@ -11,15 +11,12 @@ import ExcelImport from './pages/ExcelImport';
 import CustomersManagement from './pages/CustomersManagement';
 import EnquiriesManagement from './pages/EnquiriesManagement';
 import OrderManagement from './pages/OrderManagement';
+import PageLoader from './components/common/PageLoader';
 
 function ProtectedRoute({ children }) {
   const { isAuthenticated, loading } = useAdminAuth();
   if (loading) {
-    return (
-      <div className="min-h-screen bg-[#0f1114] flex items-center justify-center text-white text-xs">
-        Verifying admin authorization...
-      </div>
-    );
+    return <PageLoader fullScreen label="Verifying admin authorization..." />;
   }
   if (!isAuthenticated) {
     return <Navigate to="/login" replace />;
