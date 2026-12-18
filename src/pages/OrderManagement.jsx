@@ -22,9 +22,10 @@ import {
   Calendar,
   Check,
   Ban,
-  IndianRupee
+  IndianRupee,
+  Trash2
 } from 'lucide-react';
-import { fetchAdminOrders, updateAdminOrderStatus, resolveImageUrl } from '../services/adminApi';
+import { fetchAdminOrders, updateAdminOrderStatus, deleteAdminOrder, resolveImageUrl } from '../services/adminApi';
 
 const STATUS_OPTIONS = [
   'All Orders',
@@ -67,6 +68,11 @@ export default function OrderManagement() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateError, setUpdateError] = useState('');
   const [updateSuccess, setUpdateSuccess] = useState('');
+
+  // Delete order modal state
+  const [orderToDelete, setOrderToDelete] = useState(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState('');
 
   const loadOrders = async () => {
     setLoading(true);
@@ -149,6 +155,30 @@ export default function OrderManagement() {
       setUpdateError(err.message || 'Failed to update order status.');
     } finally {
       setIsUpdating(false);
+    }
+  };
+
+  const handleOpenDeleteModal = order => {
+    setOrderToDelete(order);
+    setDeleteError('');
+  };
+
+  const handleDeleteOrder = async () => {
+    if (!orderToDelete) return;
+    setIsDeleting(true);
+    setDeleteError('');
+
+    try {
+      await deleteAdminOrder(orderToDelete._id);
+      setOrders(prev => prev.filter(o => o._id !== orderToDelete._id));
+      if (selectedOrder?._id === orderToDelete._id) {
+        setSelectedOrder(null);
+      }
+      setOrderToDelete(null);
+    } catch (err) {
+      setDeleteError(err.message || 'Failed to delete order.');
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -463,6 +493,15 @@ export default function OrderManagement() {
                           <span>Update Status</span>
                         </button>
                       )}
+
+                      <button
+                        onClick={() => handleOpenDeleteModal(order)}
+                        className="p-1.5 text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200/80 rounded-lg transition-colors cursor-pointer inline-flex items-center justify-center"
+                        title="Delete Order"
+                        aria-label={`Delete order ${order.orderNumber}`}
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </button>
                     </td>
 
                   </tr>
@@ -676,13 +715,22 @@ export default function OrderManagement() {
             </div>
 
             {/* Modal Footer */}
-            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between flex-shrink-0">
-              <button
-                onClick={() => setSelectedOrder(null)}
-                className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
-              >
-                Close
-              </button>
+            <div className="px-5 py-3.5 bg-slate-50 border-t border-slate-200 flex items-center justify-between gap-2 flex-shrink-0">
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={() => setSelectedOrder(null)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors cursor-pointer"
+                >
+                  Close
+                </button>
+                <button
+                  onClick={() => handleOpenDeleteModal(selectedOrder)}
+                  className="px-3.5 py-2 text-xs font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg hover:bg-rose-100 transition-colors cursor-pointer inline-flex items-center gap-1.5"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>Delete Order</span>
+                </button>
+              </div>
 
               {selectedOrder.orderStatus !== 'Delivered' && selectedOrder.orderStatus !== 'Cancelled' && (
                 <button
@@ -832,6 +880,70 @@ export default function OrderManagement() {
               </div>
 
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          DELETE ORDER CONFIRMATION MODAL
+          ========================================================================= */}
+      {orderToDelete && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center p-3 sm:p-6 bg-slate-900/60 backdrop-blur-xs">
+          <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl overflow-hidden border border-slate-200">
+            <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center">
+                  <Trash2 className="w-4 h-4" />
+                </div>
+                <h3 className="font-bold text-sm sm:text-base text-slate-900">
+                  Delete Order
+                </h3>
+              </div>
+              <button
+                type="button"
+                onClick={() => !isDeleting && setOrderToDelete(null)}
+                className="p-1 text-slate-400 hover:text-slate-700 rounded-lg transition-colors cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4">
+              <p className="text-[13.5px] text-slate-600 leading-relaxed">
+                Are you sure you want to permanently delete order{' '}
+                <span className="font-semibold text-slate-900 font-mono">
+                  {orderToDelete.orderNumber || orderToDelete._id}
+                </span>{' '}
+                for <span className="font-semibold text-slate-900">{orderToDelete.customerName || orderToDelete.shippingAddress?.fullName || 'this customer'}</span>?
+                This action cannot be undone.
+              </p>
+
+              {deleteError && (
+                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-lg flex items-center gap-1.5">
+                  <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                  <span>{deleteError}</span>
+                </div>
+              )}
+
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={() => setOrderToDelete(null)}
+                  className="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors cursor-pointer disabled:opacity-50"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeleting}
+                  onClick={handleDeleteOrder}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 hover:bg-rose-700 rounded-lg transition-colors cursor-pointer shadow-xs disabled:opacity-50"
+                >
+                  {isDeleting ? 'Deleting...' : 'Delete Order'}
+                </button>
+              </div>
+            </div>
           </div>
         </div>
       )}

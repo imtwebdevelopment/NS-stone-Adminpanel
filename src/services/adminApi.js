@@ -104,6 +104,9 @@ export const fetchAdminOrderById = id =>
 export const updateAdminOrderStatus = (id, data) =>
   api.put(`/orders/${encodeURIComponent(id)}/status`, data).then(responseData);
 
+export const deleteAdminOrder = id =>
+  api.delete(`/orders/${encodeURIComponent(id)}`).then(responseData);
+
 export const previewCatalogImportApi = (payload = {}) =>
   api.post('/catalog/preview', payload).then(responseData);
 
