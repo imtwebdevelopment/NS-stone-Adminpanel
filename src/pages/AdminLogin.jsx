@@ -29,8 +29,8 @@ export default function AdminLogin() {
   };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center p-4 sm:p-6 text-[#1E293B]">
-      <div className="w-full max-w-[400px] bg-white border border-[#E2E8F0] rounded-lg p-6 sm:p-8 shadow-sm space-y-6">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-slate-50 to-blue-50/50 flex items-center justify-center p-4 sm:p-6 text-[#0F172A]">
+      <div className="w-full max-w-[400px] bg-white border border-slate-200/90 rounded-xl p-6 sm:p-8 shadow-md space-y-6">
         
         {/* Header */}
         <div className="text-center space-y-2">
@@ -71,7 +71,7 @@ export default function AdminLogin() {
                 value={email}
                 onChange={e => setEmail(e.target.value)}
                 placeholder="admin@nsstonechemicals.com"
-                className="w-full h-[42px] pl-10 pr-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D]"
+                className="w-full h-[42px] pl-10 pr-3 bg-white text-[#0F172A] text-[14px] placeholder-[#94A3B8] border border-slate-200 rounded-lg focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               />
             </div>
           </div>
@@ -88,7 +88,7 @@ export default function AdminLogin() {
                 value={password}
                 onChange={e => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full h-[42px] pl-10 pr-10 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D]"
+                className="w-full h-[42px] pl-10 pr-10 bg-white text-[#0F172A] text-[14px] placeholder-[#94A3B8] border border-slate-200 rounded-lg focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/15"
               />
               <button
                 type="button"
@@ -104,7 +104,7 @@ export default function AdminLogin() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full h-[42px] bg-[#B8862D] hover:bg-[#9c7126] text-white text-[13px] font-semibold rounded-md transition-colors duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50"
+            className="w-full h-[42px] bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-lg shadow-xs transition-colors duration-150 flex items-center justify-center cursor-pointer disabled:opacity-50"
           >
             {loading ? 'Authenticating...' : 'Sign In to Portal'}
           </button>

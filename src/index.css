@@ -10,8 +10,8 @@
 
   body {
     font-family: 'Plus Jakarta Sans', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    color: #1E293B;
-    background-color: #F8FAFC;
+    color: #0F172A;
+    background-color: #F1F5F9;
     margin: 0;
     overflow-x: hidden;
     -webkit-font-smoothing: antialiased;
@@ -108,8 +108,8 @@
     font-weight: 400;
   }
   .erp-input:focus {
-    border-color: #B8862D;
-    box-shadow: 0 0 0 1px #B8862D;
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
   }
 
   .erp-select {
@@ -129,8 +129,8 @@
   }
 
   .erp-select:focus {
-    border-color: #B8862D;
-    box-shadow: 0 0 0 1px #B8862D;
+    border-color: #2563EB;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
   }
 
 
@@ -156,7 +156,7 @@
     height: 40px;
     padding-left: 16px;
     padding-right: 16px;
-    background-color: #B8862D;
+    background-color: #2563EB;
     color: #FFFFFF;
     font-size: 13.5px;
     font-weight: 600;
@@ -166,12 +166,13 @@
     align-items: center;
     justify-content: center;
     gap: 8px;
-    transition: background-color 0.15s ease;
+    box-shadow: 0 1px 2px rgba(37, 99, 235, 0.18);
+    transition: background-color 0.15s ease, box-shadow 0.15s ease;
     cursor: pointer;
   }
 
   .erp-btn-primary:hover {
-    background-color: #9c7126;
+    background-color: #1D4ED8;
   }
   .erp-btn-primary:disabled {
     opacity: 0.5;

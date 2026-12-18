@@ -140,17 +140,17 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
 
       {/* Sidebar Container */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-[min(84vw,280px)] flex-col justify-between border-r border-[#E2E8F0] bg-[#FFFFFF] text-[#1E293B] transition-transform duration-300 ease-in-out select-none
+        className={`fixed inset-y-0 left-0 z-50 flex w-[min(84vw,280px)] flex-col justify-between border-r border-slate-800 bg-[#0F172A] text-slate-100 transition-transform duration-300 ease-in-out select-none
           lg:static lg:translate-x-0 lg:w-[250px] lg:z-auto
-          ${mobileOpen ? 'translate-x-0 shadow-lg' : '-translate-x-full lg:translate-x-0'}
+          ${mobileOpen ? 'translate-x-0 shadow-xl' : '-translate-x-full lg:translate-x-0'}
         `}
       >
         {/* Top Half: Header & Nav */}
         <div className="flex flex-col flex-1 min-h-0">
           {/* Header */}
-          <div className="h-[70px] px-5 border-b border-[#E2E8F0] flex items-center justify-between">
+          <div className="h-[70px] px-5 border-b border-slate-800/90 flex items-center justify-between">
             <div className="flex items-center gap-3 min-w-0">
-              <div className="w-10 h-10 rounded border border-[#E2E8F0] bg-white flex items-center justify-center p-0.5 flex-shrink-0">
+              <div className="w-10 h-10 rounded-lg border border-slate-700/60 bg-white flex items-center justify-center p-1 flex-shrink-0 shadow-xs">
                 <img
                   src="/logo.png"
                   alt="NS Stone Logo"
@@ -160,14 +160,14 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
 
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-[16px] font-bold text-[#1E293B] leading-none tracking-tight truncate">
+                  <span className="text-[16px] font-bold text-white leading-none tracking-tight truncate">
                     NS Stone
                   </span>
-                  <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-[#F8F3E9] text-[#B8862D] border border-[#E2D9C8] rounded">
+                  <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-blue-500/15 text-blue-300 border border-blue-400/30 rounded">
                     PRO
                   </span>
                 </div>
-                <p className="text-[12px] font-normal text-[#64748B] leading-tight truncate mt-1">
+                <p className="text-[12px] font-normal text-slate-400 leading-tight truncate mt-1">
                   Chemicals Catalog
                 </p>
               </div>
@@ -176,7 +176,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
             {/* Mobile Close Button */}
             <button
               onClick={onClose}
-              className="h-11 w-11 rounded text-[#64748B] hover:text-[#1E293B] hover:bg-[#F8FAFC] inline-flex items-center justify-center lg:hidden"
+              className="h-11 w-11 rounded text-slate-400 hover:text-white hover:bg-slate-800 inline-flex items-center justify-center lg:hidden"
               aria-label="Close menu"
               aria-expanded={mobileOpen}
             >
@@ -188,7 +188,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
           <nav className="flex-1 overflow-y-auto py-5 px-3 space-y-6">
             {navSections.map((section, idx) => (
               <div key={idx}>
-                <div className="px-3 pb-2 text-[11px] font-semibold text-[#64748B] tracking-wider uppercase">
+                <div className="px-3 pb-2 text-[11px] font-semibold text-slate-400 tracking-wider uppercase">
                   {section.label}
                 </div>
                 <div className="space-y-1">
@@ -206,14 +206,14 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
                           if (item.path === '/orders') markOrdersRead();
                           if (onClose) onClose();
                         }}
-                        className={`min-h-[44px] flex items-center justify-between gap-3 px-3 rounded-md text-[14.5px] font-medium transition-colors ${isActive
-                          ? 'bg-[#F8F3E9] text-[#0F172A] border-l-[3px] border-[#B8862D] rounded-l-none font-semibold'
-                          : 'text-[#64748B] hover:text-[#1E293B] hover:bg-[#F8FAFC]'
+                        className={`min-h-[44px] flex items-center justify-between gap-3 px-3 rounded-lg text-[14.5px] font-medium transition-colors ${isActive
+                          ? 'bg-blue-600/15 text-white border-l-[3px] border-blue-500 rounded-l-none font-semibold'
+                          : 'text-slate-300 hover:text-white hover:bg-slate-800/70'
                           }`}
                       >
                         <span className="flex items-center gap-3 min-w-0">
                           <Icon
-                            className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-[#B8862D]' : 'text-[#64748B]'
+                            className={`w-[18px] h-[18px] flex-shrink-0 ${isActive ? 'text-blue-400' : 'text-slate-400'
                               }`}
                           />
                           <span className="truncate">{item.name}</span>
@@ -236,43 +236,43 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
         </div>
 
         {/* Footer Area */}
-        <div className="border-t border-[#E2E8F0] p-3.5 space-y-2.5 bg-[#FFFFFF]">
+        <div className="border-t border-slate-800/90 p-3.5 space-y-2.5 bg-[#0F172A]">
           {/* Admin Profile */}
           <div className="relative">
             <button
               onClick={() => setShowProfileMenu(prev => !prev)}
-              className="w-full flex items-center justify-between p-2 rounded-md hover:bg-[#F8FAFC] transition-colors text-left"
+              className="w-full flex items-center justify-between p-2 rounded-lg hover:bg-slate-800/70 transition-colors text-left"
               aria-label="Admin Profile Menu"
             >
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-md bg-[#F8F3E9] text-[#B8862D] border border-[#E2D9C8] flex items-center justify-center font-bold text-[13px] flex-shrink-0">
+                <div className="w-8 h-8 rounded-md bg-blue-500/15 text-blue-300 border border-blue-400/30 flex items-center justify-center font-bold text-[13px] flex-shrink-0">
                   {admin?.name?.charAt(0) || 'N'}
                 </div>
                 <div className="min-w-0">
                   <div className="flex items-center gap-1">
-                    <span className="text-[13.5px] font-semibold text-[#1E293B] truncate leading-tight tracking-tight">
+                    <span className="text-[13.5px] font-semibold text-white truncate leading-tight tracking-tight">
                       {admin?.name || 'NS Admin'}
                     </span>
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#B8862D] flex-shrink-0" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-blue-400 flex-shrink-0" />
                   </div>
-                  <span className="text-[11.5px] font-normal text-[#64748B] truncate block leading-tight mt-0.5">
+                  <span className="text-[11.5px] font-normal text-slate-400 truncate block leading-tight mt-0.5">
                     {admin?.email || 'admin@nsstonechemicals.com'}
                   </span>
                 </div>
               </div>
 
               <ChevronDown
-                className={`w-4 h-4 text-[#64748B] flex-shrink-0 transition-transform ${showProfileMenu ? 'rotate-180' : ''
+                className={`w-4 h-4 text-slate-400 flex-shrink-0 transition-transform ${showProfileMenu ? 'rotate-180' : ''
                   }`}
               />
             </button>
 
             {/* Profile Dropdown */}
             {showProfileMenu && (
-              <div className="absolute bottom-full left-0 right-0 mb-1.5 bg-white border border-[#E2E8F0] rounded-md shadow-sm py-1 z-20">
+              <div className="absolute bottom-full left-0 right-0 mb-1.5 bg-[#1E293B] border border-slate-700 rounded-lg shadow-lg py-1 z-20">
                 <button
                   onClick={handleLogout}
-                  className="w-full px-3 py-2 text-left text-[13px] font-medium text-red-600 hover:bg-red-50 flex items-center gap-2"
+                  className="w-full px-3 py-2 text-left text-[13px] font-medium text-red-400 hover:bg-red-500/10 flex items-center gap-2"
                 >
                   <LogOut className="w-4 h-4" />
                   <span>Sign out</span>

@@ -114,7 +114,7 @@ export default function ExcelImport() {
                 Upload the Excel catalog workbook to inspect sheets, validate mappings, and review conflicts.
               </p>
             </div>
-            <label className="h-[40px] px-4 bg-[#B8862D] hover:bg-[#9c7126] text-white text-[13px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 cursor-pointer flex-shrink-0">
+            <label className="h-[40px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 cursor-pointer flex-shrink-0">
               <Upload className="w-4 h-4 text-white" />
               <span>Select Workbook</span>
               <input type="file" accept=".xlsx,.xls" onChange={handleUpload} className="hidden" />
@@ -221,7 +221,7 @@ export default function ExcelImport() {
                                 }
                                 className={`h-[30px] px-2.5 rounded text-[12px] font-medium border transition-colors ${
                                   mappingDecisions[item.sourceCell] === option
-                                    ? 'bg-[#F8F3E9] text-[#B8862D] border-[#B8862D]'
+                                    ? 'bg-[#EFF6FF] text-[#2563EB] border-[#2563EB]'
                                     : 'bg-white text-[#1E293B] border-[#E2E8F0] hover:bg-[#F8FAFC]'
                                 }`}
                               >
@@ -242,7 +242,7 @@ export default function ExcelImport() {
                     type="checkbox"
                     checked={confirmed}
                     onChange={event => setConfirmed(event.target.checked)}
-                    className="rounded text-[#B8862D] focus:ring-0 w-4 h-4"
+                    className="rounded text-[#2563EB] focus:ring-0 w-4 h-4"
                   />
                   <span>I understand this operation replaces the active catalog database.</span>
                 </label>
@@ -251,7 +251,7 @@ export default function ExcelImport() {
                   type="button"
                   onClick={handleReplace}
                   disabled={!confirmed || !allReviewed || !allMappingsChosen || importing}
-                  className="h-[40px] px-4 bg-[#B8862D] hover:bg-[#9c7126] text-white text-[13px] font-semibold rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="h-[40px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-md transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
                 >
                   {importing ? 'Replacing Catalog...' : 'Confirm Catalog Replacement'}
                 </button>

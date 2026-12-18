@@ -193,7 +193,7 @@ export default function CustomersManagement() {
                 {metrics.totalCustomers || totalCustomers}
               </p>
             </div>
-            <div className="w-10 h-10 rounded-md bg-[#F8F3E9] text-[#B8862D] border border-[#E2D9C8] flex items-center justify-center flex-shrink-0">
+            <div className="w-10 h-10 rounded-md bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] flex items-center justify-center flex-shrink-0">
               <Users className="w-5 h-5" />
             </div>
           </div>
@@ -240,7 +240,7 @@ export default function CustomersManagement() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search by customer name, email, phone, or customer ID..."
-                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D]"
+                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
               />
             </div>
 
@@ -254,7 +254,7 @@ export default function CustomersManagement() {
                     setStatusFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D] appearance-none cursor-pointer"
+                  className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
                 >
                   <option value="All">All Statuses</option>
                   <option value="Active">Active Accounts</option>
@@ -270,7 +270,7 @@ export default function CustomersManagement() {
                     setDateFilter(e.target.value);
                     setCurrentPage(1);
                   }}
-                  className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D] appearance-none cursor-pointer"
+                  className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
                 >
                   <option value="all">All Dates</option>
                   <option value="today">Registered Today</option>
@@ -362,7 +362,7 @@ export default function CustomersManagement() {
                       {/* Customer: avatar, strong name, small muted customer ID */}
                       <td className="px-5 py-3.5">
                         <div className="flex items-center gap-3">
-                          <div className="w-9 h-9 rounded-md bg-[#F8F3E9] text-[#B8862D] border border-[#E2D9C8] flex items-center justify-center font-bold text-[13.5px] flex-shrink-0">
+                          <div className="w-9 h-9 rounded-md bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] flex items-center justify-center font-bold text-[13.5px] flex-shrink-0">
                             {c.name?.charAt(0) || 'C'}
                           </div>
                           <div className="min-w-0">
@@ -421,7 +421,7 @@ export default function CustomersManagement() {
                         <button
                           type="button"
                           onClick={() => openCustomerDetail(c._id)}
-                          className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#E2E8F0] px-3.5 text-[13px] font-semibold text-[#1E293B] transition-colors hover:border-[#B8862D] hover:bg-[#F8FAFC] hover:text-[#B8862D] cursor-pointer"
+                          className="inline-flex h-10 items-center gap-1.5 rounded-md border border-[#E2E8F0] px-3.5 text-[13px] font-semibold text-[#1E293B] transition-colors hover:border-[#2563EB] hover:bg-[#F8FAFC] hover:text-[#2563EB] cursor-pointer"
                         >
                           <Eye className="w-3.5 h-3.5" />
                           <span>View Details</span>
@@ -479,7 +479,7 @@ export default function CustomersManagement() {
             <div className="px-6 py-5 border-b border-[#E2E8F0] bg-[#F8FAFC] flex items-start justify-between gap-4">
               <div className="flex items-center gap-4 min-w-0">
                 {/* 54px Avatar */}
-                <div className="w-[54px] h-[54px] rounded-lg bg-[#F8F3E9] text-[#B8862D] border border-[#E2D9C8] flex items-center justify-center font-bold text-[22px] flex-shrink-0 shadow-xs">
+                <div className="w-[54px] h-[54px] rounded-lg bg-[#EFF6FF] text-[#2563EB] border border-[#BFDBFE] flex items-center justify-center font-bold text-[22px] flex-shrink-0 shadow-xs">
                   {customerDetail?.name?.charAt(0) || 'C'}
                 </div>
 
@@ -569,7 +569,7 @@ export default function CustomersManagement() {
                             </span>
                             <a
                               href={`mailto:${customerDetail.email}`}
-                              className="text-[14px] font-medium text-[#1E293B] hover:text-[#B8862D] hover:underline truncate block"
+                              className="text-[14px] font-medium text-[#1E293B] hover:text-[#2563EB] hover:underline truncate block"
                             >
                               {customerDetail.email}
                             </a>
@@ -600,7 +600,7 @@ export default function CustomersManagement() {
                             </span>
                             <a
                               href={`tel:${customerDetail.phone}`}
-                              className="text-[14px] font-medium text-[#1E293B] hover:text-[#B8862D] font-mono truncate block"
+                              className="text-[14px] font-medium text-[#1E293B] hover:text-[#2563EB] font-mono truncate block"
                             >
                               {customerDetail.phone || 'Not provided'}
                             </a>
@@ -651,11 +651,11 @@ export default function CustomersManagement() {
                           >
                             <div className="flex items-center justify-between">
                               <span className="text-[13px] font-semibold text-[#1E293B] inline-flex items-center gap-1.5">
-                                <MapPin className="w-3.5 h-3.5 text-[#B8862D]" />
+                                <MapPin className="w-3.5 h-3.5 text-[#2563EB]" />
                                 {addr.addressType || 'Home Address'}
                               </span>
                               {addr.isDefault && (
-                                <span className="text-[10.5px] px-2 py-0.5 bg-[#F8F3E9] text-[#B8862D] font-bold rounded border border-[#E2D9C8]">
+                                <span className="text-[10.5px] px-2 py-0.5 bg-[#EFF6FF] text-[#2563EB] font-bold rounded border border-[#BFDBFE]">
                                   Default
                                 </span>
                               )}
@@ -704,10 +704,10 @@ export default function CustomersManagement() {
                           <div
                             key={enq._id}
                             onClick={() => setActiveEnquiryView(enq)}
-                            className="p-3.5 bg-white border border-[#E2E8F0] hover:border-[#B8862D] rounded-lg transition-colors cursor-pointer group space-y-1.5"
+                            className="p-3.5 bg-white border border-[#E2E8F0] hover:border-[#2563EB] rounded-lg transition-colors cursor-pointer group space-y-1.5"
                           >
                             <div className="flex items-center justify-between gap-2">
-                              <span className="text-[13.5px] font-semibold text-[#1E293B] group-hover:text-[#B8862D] truncate">
+                              <span className="text-[13.5px] font-semibold text-[#1E293B] group-hover:text-[#2563EB] truncate">
                                 {enq.productName || enq.subject || 'Product Enquiry'}
                               </span>
                               <span
@@ -731,7 +731,7 @@ export default function CustomersManagement() {
                                   year: 'numeric'
                                 })}
                               </span>
-                              <span className="text-[#B8862D] font-medium inline-flex items-center gap-0.5 group-hover:underline">
+                              <span className="text-[#2563EB] font-medium inline-flex items-center gap-0.5 group-hover:underline">
                                 View Details <ChevronRight className="w-3 h-3" />
                               </span>
                             </div>

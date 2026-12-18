@@ -203,7 +203,7 @@ export default function CategoryManagement() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search categories by name, slug..."
-                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D]"
+                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
               />
             </div>
 
@@ -212,7 +212,7 @@ export default function CategoryManagement() {
               <select
                 value={selectedStatus}
                 onChange={e => setSelectedStatus(e.target.value)}
-                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D] appearance-none cursor-pointer"
+                className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB] appearance-none cursor-pointer"
               >
                 <option value="All">All Statuses</option>
                 <option value="Active">Active</option>
@@ -224,7 +224,7 @@ export default function CategoryManagement() {
 
           <button
             onClick={openAddModal}
-            className="h-[40px] px-4 bg-[#B8862D] hover:bg-[#9c7126] text-white text-[13px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer"
+            className="h-[40px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2 flex-shrink-0 cursor-pointer"
           >
             <Plus className="w-4 h-4 text-white" />
             <span>Add Category</span>
@@ -369,7 +369,7 @@ export default function CategoryManagement() {
                       });
                     }}
                     placeholder="e.g. Marble & Granite Polishing Materials"
-                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D]"
+                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   />
                 </div>
 
@@ -380,7 +380,7 @@ export default function CategoryManagement() {
                     value={formData.slug}
                     onChange={e => setFormData({ ...formData, slug: e.target.value })}
                     placeholder="marble-granite-polishing-materials"
-                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] font-mono border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D]"
+                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] font-mono border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   />
                 </div>
 
@@ -391,7 +391,7 @@ export default function CategoryManagement() {
                     value={formData.description}
                     onChange={e => setFormData({ ...formData, description: e.target.value })}
                     placeholder="Brief summary of items in this category..."
-                    className="w-full p-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#B8862D] focus:ring-1 focus:ring-[#B8862D]"
+                    className="w-full p-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#2563EB] focus:ring-1 focus:ring-[#2563EB]"
                   />
                 </div>
 
@@ -417,7 +417,7 @@ export default function CategoryManagement() {
                     }}
                     className={`rounded-lg border-2 border-dashed transition-colors ${
                       isDragging
-                        ? 'border-[#B8862D] bg-[#B8862D]/5'
+                        ? 'border-[#2563EB] bg-[#2563EB]/5'
                         : 'border-[#CBD5E1] bg-[#F8FAFC]'
                     } p-4`}
                   >
@@ -441,7 +441,7 @@ export default function CategoryManagement() {
                           </div>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
-                          <label className="px-3 py-1.5 rounded-md bg-white border border-[#E2E8F0] hover:border-[#B8862D] text-[12px] font-medium text-[#1E293B] cursor-pointer transition-colors">
+                          <label className="px-3 py-1.5 rounded-md bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[12px] font-medium text-[#1E293B] cursor-pointer transition-colors">
                             Replace Image
                             <input
                               type="file"
@@ -474,7 +474,7 @@ export default function CategoryManagement() {
                         <p className="text-[12px] text-[#64748B] mt-1 mb-3">
                           Drag and drop or browse files (PNG, JPG, JPEG, WEBP)
                         </p>
-                        <label className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-white border border-[#E2E8F0] hover:border-[#B8862D] text-[13px] font-medium text-[#1E293B] cursor-pointer shadow-xs transition-colors">
+                        <label className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-white border border-[#E2E8F0] hover:border-[#2563EB] text-[13px] font-medium text-[#1E293B] cursor-pointer shadow-xs transition-colors">
                           Browse Image
                           <input
                             type="file"
@@ -498,7 +498,7 @@ export default function CategoryManagement() {
                     id="catIsActive"
                     checked={formData.isActive}
                     onChange={e => setFormData({ ...formData, isActive: e.target.checked })}
-                    className="rounded text-[#B8862D] focus:ring-0 w-4 h-4 cursor-pointer"
+                    className="rounded text-[#2563EB] focus:ring-0 w-4 h-4 cursor-pointer"
                   />
                   <label htmlFor="catIsActive" className="text-[13px] font-medium text-[#1E293B] cursor-pointer">
                     Enable category on customer store (Active)
@@ -516,7 +516,7 @@ export default function CategoryManagement() {
                   <button
                     type="submit"
                     disabled={submitting}
-                    className="h-11 w-full rounded-md bg-[#B8862D] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#9c7126] disabled:opacity-50 sm:h-[38px] sm:w-auto"
+                    className="h-11 w-full rounded-md bg-[#2563EB] px-4 text-[13px] font-semibold text-white transition-colors hover:bg-[#1D4ED8] disabled:opacity-50 sm:h-[38px] sm:w-auto"
                   >
                     {submitting ? 'Saving...' : editingCategory ? 'Update Category' : 'Create Category'}
                   </button>

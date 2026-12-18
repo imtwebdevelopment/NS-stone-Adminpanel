@@ -29,7 +29,7 @@ export default function Topbar({ title, subtitle, onMenuClick }) {
   }, []);
 
   return (
-    <header className="sticky top-0 z-30 flex min-h-[64px] flex-shrink-0 items-center justify-between gap-2 border-b border-[#E2E8F0] bg-white px-3 py-3 sm:min-h-[70px] sm:gap-4 sm:px-8">
+    <header className="sticky top-0 z-30 flex min-h-[64px] flex-shrink-0 items-center justify-between gap-2 border-b border-slate-200/90 bg-white/95 backdrop-blur-sm px-3 py-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] sm:min-h-[70px] sm:gap-4 sm:px-8">
       <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3.5">
         {/* Mobile Hamburger */}
         <button
@@ -81,15 +81,15 @@ export default function Topbar({ title, subtitle, onMenuClick }) {
         </div>
 
         {/* Logout Button */}
-        <div className="border-l border-[#E2E8F0] pl-2 sm:pl-3">
+        <div className="border-l border-slate-200 pl-2 sm:pl-3">
           <button
             type="button"
             onClick={logout}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-red-200 bg-red-50/70 hover:bg-red-100 text-red-700 text-xs sm:text-[13px] font-semibold transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
+            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-red-50 hover:border-red-200 text-slate-700 hover:text-red-700 text-xs sm:text-[13px] font-semibold transition-all duration-200 cursor-pointer shadow-2xs hover:shadow-xs active:scale-95"
             title="Sign out of Admin Panel"
             aria-label="Logout"
           >
-            <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-red-600 flex-shrink-0" />
+            <LogOut className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-slate-500 group-hover:text-red-600 flex-shrink-0" />
             <span>Logout</span>
           </button>
         </div>

@@ -60,15 +60,15 @@ export default function Dashboard() {
         )}
         
         {/* Quick Action Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-5 rounded-lg border border-[#E2E8F0]">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4 bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
           <div>
-            <h2 className="text-[18px] font-[650] text-[#1E293B] tracking-[-0.015em]">Quick Catalog Actions</h2>
+            <h2 className="text-[18px] font-[650] text-[#0F172A] tracking-[-0.015em]">Quick Catalog Actions</h2>
             <p className="text-[14px] text-[#64748B] mt-0.5 font-normal">Direct shortcuts to add items or create new application categories.</p>
           </div>
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/categories?action=new"
-              className="flex-1 sm:flex-none h-[40px] px-4 bg-white hover:bg-[#F8FAFC] text-[#1E293B] text-[13.5px] font-semibold border border-[#E2E8F0] rounded-md transition-colors inline-flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none h-[40px] px-4 bg-white hover:bg-slate-50 text-[#0F172A] text-[13.5px] font-semibold border border-slate-200 hover:border-slate-300 rounded-lg transition-colors inline-flex items-center justify-center gap-2 shadow-2xs"
             >
               <Plus className="w-4 h-4 text-[#64748B]" />
               <span>Add Category</span>
@@ -76,7 +76,7 @@ export default function Dashboard() {
 
             <Link
               to="/products?action=new"
-              className="flex-1 sm:flex-none h-[40px] px-4 bg-[#B8862D] hover:bg-[#9c7126] text-white text-[13.5px] font-semibold rounded-md transition-colors inline-flex items-center justify-center gap-2"
+              className="flex-1 sm:flex-none h-[40px] px-4 bg-[#2563EB] hover:bg-[#1D4ED8] text-white text-[13.5px] font-semibold rounded-lg shadow-xs transition-colors inline-flex items-center justify-center gap-2"
             >
               <Plus className="w-4 h-4 text-white" />
               <span>Add Product</span>
@@ -87,75 +87,75 @@ export default function Dashboard() {
         {/* 4 Summary Cards */}
         <div className="grid grid-cols-1 gap-4 sm:gap-5 md:grid-cols-2 xl:grid-cols-4">
           {/* Total Categories */}
-          <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] flex flex-col justify-between">
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between text-[#64748B] mb-2">
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">Total Categories</span>
-                <div className="w-8 h-8 rounded-md bg-[#F8F3E9] text-[#B8862D] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center">
                   <Layers className="w-4 h-4" />
                 </div>
               </div>
-              <p className="text-[30px] font-bold text-[#1E293B] tracking-[-0.03em] leading-tight mt-1">
+              <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
                 {loading ? '...' : categories.length}
               </p>
             </div>
-            <Link to="/categories" className="text-[13.5px] font-semibold text-[#B8862D] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-[#E2E8F0]">
+            <Link to="/categories" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
               <span>Manage Categories</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {/* Total Products */}
-          <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] flex flex-col justify-between">
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between text-[#64748B] mb-2">
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">Total Products</span>
-                <div className="w-8 h-8 rounded-md bg-slate-100 text-[#1E293B] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-slate-100 text-slate-700 flex items-center justify-center">
                   <Package className="w-4 h-4" />
                 </div>
               </div>
-              <p className="text-[30px] font-bold text-[#1E293B] tracking-[-0.03em] leading-tight mt-1">
+              <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
                 {loading ? '...' : products.length}
               </p>
             </div>
-            <Link to="/products" className="text-[13.5px] font-semibold text-[#B8862D] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-[#E2E8F0]">
+            <Link to="/products" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
               <span>Manage Products</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>
 
           {/* Active in Store */}
-          <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] flex flex-col justify-between">
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between text-[#64748B] mb-2">
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">Active in Store</span>
-                <div className="w-8 h-8 rounded-md bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-700 flex items-center justify-center">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" />
                 </div>
               </div>
-              <p className="text-[30px] font-bold text-[#1E293B] tracking-[-0.03em] leading-tight mt-1">
+              <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
                 {loading ? '...' : activeProducts.length}
               </p>
             </div>
-            <div className="text-[13px] text-[#64748B] mt-5 pt-3.5 border-t border-[#E2E8F0]">
+            <div className="text-[13px] text-[#64748B] mt-5 pt-3.5 border-t border-slate-100">
               Published to customer store
             </div>
           </div>
 
           {/* Brand Coverage */}
-          <div className="bg-white p-5 rounded-lg border border-[#E2E8F0] flex flex-col justify-between">
+          <div className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs hover:shadow-sm transition-shadow flex flex-col justify-between">
             <div>
               <div className="flex items-center justify-between text-[#64748B] mb-2">
                 <span className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">Brand Coverage</span>
-                <div className="w-8 h-8 rounded-md bg-slate-100 text-[#1E293B] flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
                   <Tag className="w-4 h-4" />
                 </div>
               </div>
-              <p className="text-[30px] font-bold text-[#1E293B] tracking-[-0.03em] leading-tight mt-1">
+              <p className="text-[30px] font-bold text-[#0F172A] tracking-[-0.03em] leading-tight mt-1">
                 {loading ? '...' : new Set(products.map(p => p.brand).filter(Boolean)).size}
               </p>
             </div>
-            <Link to="/brands" className="text-[13.5px] font-semibold text-[#B8862D] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-[#E2E8F0]">
+            <Link to="/brands" className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1.5 mt-5 pt-3.5 border-t border-slate-100">
               <span>Manage Brands</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
@@ -164,17 +164,17 @@ export default function Dashboard() {
 
         <section className="space-y-3">
           <div>
-            <h2 className="text-[18px] font-[650] text-[#1E293B]">Inventory Summary</h2>
+            <h2 className="text-[18px] font-[650] text-[#0F172A]">Inventory Summary</h2>
             <p className="text-[13px] text-[#64748B] mt-0.5">Live stock quantities across the product catalog.</p>
           </div>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-4">
             {[
-              { label: 'Total Available Stock', value: totalAvailableStock, color: 'text-[#1E293B]' },
-              { label: 'Out of Stock', value: outOfStockProducts, color: 'text-red-700' },
-              { label: 'Low Stock (6-10)', value: lowStockProducts, color: 'text-amber-700' },
-              { label: 'Critical Stock (1-5)', value: criticalStockProducts, color: 'text-orange-700' }
+              { label: 'Total Available Stock', value: totalAvailableStock, color: 'text-[#0F172A]' },
+              { label: 'Out of Stock', value: outOfStockProducts, color: 'text-red-600' },
+              { label: 'Low Stock (6-10)', value: lowStockProducts, color: 'text-amber-600' },
+              { label: 'Critical Stock (1-5)', value: criticalStockProducts, color: 'text-orange-600' }
             ].map(item => (
-              <div key={item.label} className="bg-white p-5 rounded-lg border border-[#E2E8F0]">
+              <div key={item.label} className="bg-white p-5 rounded-xl border border-slate-200/90 shadow-2xs">
                 <p className="text-[12px] font-semibold uppercase tracking-wider text-[#64748B]">{item.label}</p>
                 <p className={`text-[28px] font-bold mt-2 ${item.color}`}>{loading ? '...' : item.value}</p>
               </div>
@@ -183,15 +183,15 @@ export default function Dashboard() {
         </section>
 
         {/* Recent Products Table */}
-        <div className="bg-white rounded-lg border border-[#E2E8F0] overflow-hidden">
-          <div className="flex flex-col gap-3 border-b border-[#E2E8F0] p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
+        <div className="bg-white rounded-xl border border-slate-200/90 shadow-2xs overflow-hidden">
+          <div className="flex flex-col gap-3 border-b border-slate-200/80 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-5">
             <div>
-              <h2 className="text-[18px] font-[650] text-[#1E293B] tracking-[-0.015em]">Recently Updated Products</h2>
+              <h2 className="text-[18px] font-[650] text-[#0F172A] tracking-[-0.015em]">Recently Updated Products</h2>
               <p className="text-[14px] text-[#64748B] mt-0.5">Specifications and inventory balances of items recently modified in your catalog.</p>
             </div>
             <Link
               to="/products"
-              className="text-[13.5px] font-semibold text-[#B8862D] hover:underline inline-flex items-center gap-1"
+              className="text-[13.5px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline inline-flex items-center gap-1"
             >
               <span>View all products</span>
               <ArrowRight className="w-4 h-4" />
@@ -271,7 +271,7 @@ export default function Dashboard() {
                       <td className="px-5 py-3.5 text-right">
                         <Link
                           to="/products"
-                          className="text-[13px] font-semibold text-[#B8862D] hover:underline"
+                          className="text-[13px] font-semibold text-[#2563EB] hover:text-[#1D4ED8] hover:underline"
                         >
                           Edit
                         </Link>
