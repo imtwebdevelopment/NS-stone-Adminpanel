@@ -163,9 +163,6 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
                   <span className="text-[16px] font-bold text-white leading-none tracking-tight truncate">
                     NS Stone
                   </span>
-                  <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-blue-500/15 text-blue-300 border border-blue-400/30 rounded">
-                    PRO
-                  </span>
                 </div>
                 <p className="text-[12px] font-normal text-slate-400 leading-tight truncate mt-1">
                   Chemicals Catalog
