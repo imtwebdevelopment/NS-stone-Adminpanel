@@ -223,6 +223,26 @@ export default function ProductManagement() {
     }
   }, []);
 
+  useEffect(() => {
+    const refreshStockQuietly = () => {
+      if (document.visibilityState && document.visibilityState !== 'visible') return;
+      fetchAdminProducts()
+        .then(res => {
+          if (Array.isArray(res?.products)) {
+            setProducts(res.products);
+          }
+        })
+        .catch(() => {});
+    };
+
+    window.addEventListener('focus', refreshStockQuietly);
+    document.addEventListener('visibilitychange', refreshStockQuietly);
+    return () => {
+      window.removeEventListener('focus', refreshStockQuietly);
+      document.removeEventListener('visibilitychange', refreshStockQuietly);
+    };
+  }, []);
+
   const openAddModal = () => {
     setEditingProduct(null);
     setFormData({
