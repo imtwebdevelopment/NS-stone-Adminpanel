@@ -12,7 +12,8 @@ import {
   ChevronDown,
   Mail,
   Users,
-  ShoppingBag
+  ShoppingBag,
+  Truck
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 
@@ -117,6 +118,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
       label: 'MANAGEMENT',
       items: [
         { name: 'Orders', path: '/orders', icon: ShoppingBag },
+        { name: 'Delivery & Pincodes', path: '/delivery', icon: Truck },
         { name: 'Categories', path: '/categories', icon: Layers },
         { name: 'Brands', path: '/brands', icon: Tag },
         { name: 'Products', path: '/products', icon: Package },

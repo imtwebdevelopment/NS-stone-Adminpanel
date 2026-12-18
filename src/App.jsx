@@ -11,6 +11,7 @@ import ExcelImport from './pages/ExcelImport';
 import CustomersManagement from './pages/CustomersManagement';
 import EnquiriesManagement from './pages/EnquiriesManagement';
 import OrderManagement from './pages/OrderManagement';
+import DeliveryManagement from './pages/DeliveryManagement';
 import PageLoader from './components/common/PageLoader';
 
 function ProtectedRoute({ children }) {
@@ -42,6 +43,7 @@ export default function App() {
             <Route path="/" element={<Navigate to="/dashboard" replace />} />
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/orders" element={<OrderManagement />} />
+            <Route path="/delivery" element={<DeliveryManagement />} />
             <Route path="/categories" element={<CategoryManagement />} />
             <Route path="/brands" element={<BrandManagement />} />
             <Route path="/products" element={<ProductManagement />} />

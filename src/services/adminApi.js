@@ -109,3 +109,31 @@ export const previewCatalogImportApi = (payload = {}) =>
 
 export const confirmCatalogImportApi = payload =>
   api.post('/catalog/confirm-import', payload).then(responseData);
+
+// Delivery & Pincode Management
+export const fetchAdminDeliverySettings = () =>
+  api.get('/pincodes/settings').then(responseData);
+
+export const updateAdminDeliverySettings = settingsData =>
+  api.put('/pincodes/settings', settingsData).then(responseData);
+
+export const fetchAdminDeliveryZones = () =>
+  api.get('/pincodes/zones').then(responseData);
+
+export const createAdminDeliveryZone = zoneData =>
+  api.post('/pincodes/zones', zoneData).then(responseData);
+
+export const updateAdminDeliveryZone = (id, zoneData) =>
+  api.put(`/pincodes/zones/${encodeURIComponent(id)}`, zoneData).then(responseData);
+
+export const deleteAdminDeliveryZone = id =>
+  api.delete(`/pincodes/zones/${encodeURIComponent(id)}`).then(responseData);
+
+export const fetchAdminPincodes = () =>
+  api.get('/pincodes').then(responseData);
+
+export const upsertAdminPincode = pincodeData =>
+  api.post('/pincodes', pincodeData).then(responseData);
+
+export const deleteAdminPincode = id =>
+  api.delete(`/pincodes/${encodeURIComponent(id)}`).then(responseData);
