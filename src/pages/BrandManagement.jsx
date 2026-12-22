@@ -24,6 +24,7 @@ import {
   deleteAdminBrandImage,
   resolveImageUrl
 } from '../services/adminApi';
+import { convertImageToWebP, isImageFile } from '../utils/imageConverter';
 
 export default function BrandManagement() {
   const { toggleMobileMenu } = useOutletContext() || {};
@@ -72,6 +73,27 @@ export default function BrandManagement() {
   const [brandImageFile, setBrandImageFile] = useState(null);
   const [brandImagePreview, setBrandImagePreview] = useState('');
   const [removeBrandImage, setRemoveBrandImage] = useState(false);
+
+  const handleBrandImageFile = async file => {
+    if (!file) return;
+    if (!isImageFile(file)) {
+      setError('Please select a valid image file (auto-converted to WebP).');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError('Brand image must be 8 MB or less.');
+      return;
+    }
+    try {
+      setError('');
+      const converted = await convertImageToWebP(file);
+      setBrandImageFile(converted.file);
+      setRemoveBrandImage(false);
+      setBrandImagePreview(converted.dataUrl);
+    } catch (err) {
+      setError(err.message || 'Failed to convert brand image to WebP.');
+    }
+  };
 
   const openAddModal = () => {
     setBrandImageFile(null);
@@ -410,23 +432,11 @@ export default function BrandManagement() {
                           Replace
                           <input
                             type="file"
-                            accept="image/jpeg,image/png,image/webp,image/jpg"
+                            accept="image/*"
                             className="hidden"
                             onChange={e => {
-                              const file = e.target.files?.[0];
-                              if (!file) return;
-                              if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-                                setError('Only JPG, JPEG, PNG, and WebP images are supported.');
-                                return;
-                              }
-                              if (file.size > 5 * 1024 * 1024) {
-                                setError('Brand image must be 5 MB or less.');
-                                return;
-                              }
-                              setError('');
-                              setBrandImageFile(file);
-                              setRemoveBrandImage(false);
-                              setBrandImagePreview(URL.createObjectURL(file));
+                              handleBrandImageFile(e.target.files?.[0]);
+                              e.target.value = '';
                             }}
                           />
                         </label>
@@ -447,26 +457,14 @@ export default function BrandManagement() {
                     <label className="flex flex-col items-center justify-center py-3 cursor-pointer text-center">
                       <Upload className="w-5 h-5 text-[#64748B] mb-1.5" />
                       <span className="text-[13px] font-medium text-[#1E293B]">Click to upload brand image / logo</span>
-                      <span className="text-[11.5px] text-[#64748B] mt-0.5">JPG, JPEG, PNG, WebP (max 5 MB)</span>
+                      <span className="text-[11.5px] text-[#64748B] mt-0.5">Any image format (auto-converted to WebP, max 8 MB)</span>
                       <input
                         type="file"
-                        accept="image/jpeg,image/png,image/webp,image/jpg"
+                        accept="image/*"
                         className="hidden"
                         onChange={e => {
-                          const file = e.target.files?.[0];
-                          if (!file) return;
-                          if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-                            setError('Only JPG, JPEG, PNG, and WebP images are supported.');
-                            return;
-                          }
-                          if (file.size > 5 * 1024 * 1024) {
-                            setError('Brand image must be 5 MB or less.');
-                            return;
-                          }
-                          setError('');
-                          setBrandImageFile(file);
-                          setRemoveBrandImage(false);
-                          setBrandImagePreview(URL.createObjectURL(file));
+                          handleBrandImageFile(e.target.files?.[0]);
+                          e.target.value = '';
                         }}
                       />
                     </label>

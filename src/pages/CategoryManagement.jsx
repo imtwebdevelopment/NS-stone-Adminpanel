@@ -20,6 +20,7 @@ import {
   updateAdminCategory,
   deleteAdminCategory
 } from '../services/adminApi';
+import { convertImageToWebP, isImageFile } from '../utils/imageConverter';
 
 export default function CategoryManagement() {
   const { toggleMobileMenu } = useOutletContext() || {};
@@ -102,25 +103,24 @@ export default function CategoryManagement() {
     return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
   };
 
-  const handleCategoryImageFile = file => {
+  const handleCategoryImageFile = async file => {
     if (!file) return;
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-      setError('Only PNG, JPG, JPEG, and WEBP images are supported.');
+    if (!isImageFile(file)) {
+      setError('Please select a valid image file (auto-converted to WebP).');
       return;
     }
-    if (file.size > 5 * 1024 * 1024) {
-      setError('Category image must be 5 MB or less.');
+    if (file.size > 8 * 1024 * 1024) {
+      setError('Category image must be 8 MB or less.');
       return;
     }
-    setError('');
-    const reader = new FileReader();
-    reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        setFormData(prev => ({ ...prev, image: reader.result }));
-        setImageMeta({ name: file.name, size: file.size });
-      }
-    };
-    reader.readAsDataURL(file);
+    try {
+      setError('');
+      const converted = await convertImageToWebP(file);
+      setFormData(prev => ({ ...prev, image: converted.dataUrl }));
+      setImageMeta({ name: converted.name, size: converted.size });
+    } catch (err) {
+      setError(err.message || 'Failed to convert category image to WebP.');
+    }
   };
 
   const handleRemoveCategoryImage = () => {
@@ -442,7 +442,7 @@ export default function CategoryManagement() {
                             Replace Image
                             <input
                               type="file"
-                              accept="image/png,image/jpeg,image/jpg,image/webp"
+                              accept="image/*"
                               className="hidden"
                               onChange={e => {
                                 const file = e.target.files?.[0];
@@ -469,13 +469,13 @@ export default function CategoryManagement() {
                           Upload Category Image
                         </p>
                         <p className="text-[12px] text-[#64748B] mt-1 mb-3">
-                          Drag and drop or browse files (PNG, JPG, JPEG, WEBP)
+                          Drag and drop or browse any image (auto-converted to WebP)
                         </p>
                         <label className="inline-flex items-center justify-center px-4 py-2 rounded-md bg-white border border-[#E2E8F0] hover:border-[#16A34A] text-[13px] font-medium text-[#1E293B] cursor-pointer shadow-xs transition-colors">
                           Browse Image
                           <input
                             type="file"
-                            accept="image/png,image/jpeg,image/jpg,image/webp"
+                            accept="image/*"
                             className="hidden"
                             onChange={e => {
                               const file = e.target.files?.[0];

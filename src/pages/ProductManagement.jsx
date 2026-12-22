@@ -28,6 +28,7 @@ import {
   deleteAdminProduct
 } from '../services/adminApi';
 import { getProductStockStatus, getStockStatusClass } from '../utils/productStock';
+import { convertImageToWebP, isImageFile } from '../utils/imageConverter';
 
 const verifyPersistedProduct = (product, expected) => {
   const savedDiscountPrice = product.discountPrice == null || Number(product.discountPrice) <= 0
@@ -389,41 +390,46 @@ export default function ProductManagement() {
     setShowModal(true);
   };
 
-  // Base64 Image Upload
-  const handleImageChange = e => {
-    const file = e.target.files[0];
+  // Base64 Image Upload (automatically converted to WebP)
+  const handleImageChange = async e => {
+    const file = e.target.files?.[0];
     if (!file) return;
 
-    if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-      alert('Only JPG, JPEG, PNG, and WebP images are supported.');
+    if (!isImageFile(file)) {
+      alert('Please select a valid image file (auto-converted to WebP).');
+      e.target.value = '';
       return;
     }
 
     if (file.size > 8 * 1024 * 1024) {
       alert('Image file size must be under 8MB.');
+      e.target.value = '';
       return;
     }
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setImagePreview(reader.result);
+    try {
+      const converted = await convertImageToWebP(file);
+      setImagePreview(converted.dataUrl);
       setFormData(prev => ({
         ...prev,
-        image: reader.result,
-        primaryImage: reader.result
+        image: converted.dataUrl,
+        primaryImage: converted.dataUrl
       }));
-    };
-    reader.readAsDataURL(file);
+    } catch (err) {
+      alert(err.message || 'Failed to convert image to WebP.');
+    } finally {
+      e.target.value = '';
+    }
   };
 
-  // Base64 Multiple Additional Images Upload
-  const handleAdditionalImagesChange = e => {
+  // Base64 Multiple Additional Images Upload (automatically converted to WebP)
+  const handleAdditionalImagesChange = async e => {
     const files = Array.from(e.target.files || []);
     if (!files.length) return;
 
     const validFiles = files.filter(file => {
-      if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-        alert(`File ${file.name} is not a supported format (JPG, PNG, WebP only).`);
+      if (!isImageFile(file)) {
+        alert(`File ${file.name} is not a supported image format.`);
         return false;
       }
       if (file.size > 8 * 1024 * 1024) {
@@ -433,28 +439,25 @@ export default function ProductManagement() {
       return true;
     });
 
-    if (!validFiles.length) return;
+    if (!validFiles.length) {
+      e.target.value = '';
+      return;
+    }
 
-    let loadedCount = 0;
-    const newBase64Images = [];
-
-    validFiles.forEach(file => {
-      const reader = new FileReader();
-      reader.onloadend = () => {
-        newBase64Images.push(reader.result);
-        loadedCount++;
-        if (loadedCount === validFiles.length) {
-          setAdditionalPreviews(prev => [...prev, ...newBase64Images]);
-          setFormData(prev => ({
-            ...prev,
-            additionalImages: [...(prev.additionalImages || []), ...newBase64Images]
-          }));
-        }
-      };
-      reader.readAsDataURL(file);
-    });
-    // Reset file input value so same files can be re-selected if needed
-    e.target.value = '';
+    try {
+      const convertedImages = await Promise.all(validFiles.map(file => convertImageToWebP(file)));
+      const newWebpDataUrls = convertedImages.map(item => item.dataUrl);
+      setAdditionalPreviews(prev => [...prev, ...newWebpDataUrls]);
+      setFormData(prev => ({
+        ...prev,
+        additionalImages: [...(prev.additionalImages || []), ...newWebpDataUrls]
+      }));
+    } catch (err) {
+      alert(err.message || 'Failed to convert one or more images to WebP.');
+    } finally {
+      // Reset file input value so same files can be re-selected if needed
+      e.target.value = '';
+    }
   };
 
   const removeAdditionalImage = indexToRemove => {
@@ -2182,30 +2185,33 @@ export default function ProductManagement() {
                                       <span>{(v.image?.data || (typeof v.image === 'string' && v.image)) ? 'Change' : 'Upload'}</span>
                                       <input
                                         type="file"
-                                        accept="image/jpeg,image/png,image/webp,image/jpg"
+                                        accept="image/*"
                                         className="hidden"
-                                        onChange={e => {
+                                        onChange={async e => {
                                           const file = e.target.files?.[0];
-                                          if (!file) return;
-                                          if (!['image/jpeg', 'image/png', 'image/webp', 'image/jpg'].includes(file.type)) {
-                                            alert('Only JPG, JPEG, PNG, and WebP images are supported.');
-                                            return;
-                                          }
-                                          if (file.size > 2 * 1024 * 1024) {
-                                            alert('Variant image must be under 2MB.');
-                                            return;
-                                          }
-                                          const reader = new FileReader();
-                                          reader.onloadend = () => {
-                                            const resultStr = String(reader.result || '');
-                                            const base64Data = resultStr.includes(',') ? resultStr.split(',')[1] : resultStr;
-                                            updateCombinationRow(i, 'image', {
-                                              data: base64Data,
-                                              contentType: file.type || 'image/jpeg'
-                                            });
-                                          };
-                                          reader.readAsDataURL(file);
                                           e.target.value = '';
+                                          if (!file) return;
+                                          if (!isImageFile(file)) {
+                                            alert('Please select a valid image file (auto-converted to WebP).');
+                                            return;
+                                          }
+                                          if (file.size > 5 * 1024 * 1024) {
+                                            alert('Variant image must be under 5MB.');
+                                            return;
+                                          }
+                                          try {
+                                            const converted = await convertImageToWebP(file, {
+                                              maxWidth: 1200,
+                                              maxHeight: 1200,
+                                              quality: 0.82
+                                            });
+                                            updateCombinationRow(i, 'image', {
+                                              data: converted.base64Data,
+                                              contentType: 'image/webp'
+                                            });
+                                          } catch (err) {
+                                            alert(err.message || 'Failed to convert variant image to WebP.');
+                                          }
                                         }}
                                       />
                                     </label>
@@ -2268,7 +2274,7 @@ export default function ProductManagement() {
                       <label className="flex-1 flex flex-col items-center justify-center p-4 border border-dashed border-[#E2E8F0] hover:border-[#16A34A] rounded-md cursor-pointer bg-[#F8FAFC] transition-colors">
                         <Upload className="w-4 h-4 text-[#64748B] mb-1" />
                         <span className="text-[12.5px] text-[#64748B] font-medium">Click to browse primary image</span>
-                        <span className="text-[11px] text-[#94A3B8]">JPG, PNG, WebP up to 8MB</span>
+                        <span className="text-[11px] text-[#94A3B8]">Any image format (auto-converted to WebP, up to 8MB)</span>
                         <input type="file" accept="image/*" onChange={handleImageChange} className="hidden" />
                       </label>
 
@@ -2305,7 +2311,7 @@ export default function ProductManagement() {
                     <label className="w-full flex flex-col items-center justify-center p-4 border border-dashed border-[#E2E8F0] hover:border-[#16A34A] rounded-md cursor-pointer bg-[#F8FAFC] transition-colors">
                       <Upload className="w-4 h-4 text-[#64748B] mb-1" />
                       <span className="text-[12.5px] text-[#64748B] font-medium">Click to select multiple additional images</span>
-                      <span className="text-[11px] text-[#94A3B8]">Select one or multiple files at once</span>
+                      <span className="text-[11px] text-[#94A3B8]">Select one or multiple images (auto-converted to WebP)</span>
                       <input
                         type="file"
                         accept="image/*"
