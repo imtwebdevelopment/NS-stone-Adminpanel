@@ -31,7 +31,7 @@ export const ADMIN_UNAUTHORIZED_EVENT = 'ns-stone-admin-unauthorized';
 export const resolveImageUrl = imageUrl => {
   if (typeof imageUrl !== 'string') return imageUrl;
   if (imageUrl.startsWith('/api/images/')) return `${API_ORIGIN}${imageUrl}`;
-  if (/^\/api\/(categories|brands)\/[^/]+\/image(\?.*)?$/.test(imageUrl)) {
+  if (/^\/api\/(categories|brands|products)\/[^/]+\/image(\?.*)?$/.test(imageUrl)) {
     return `${API_ORIGIN}${imageUrl}`;
   }
 
@@ -41,7 +41,7 @@ export const resolveImageUrl = imageUrl => {
       if (
         (url.hostname === 'localhost' || url.hostname === '127.0.0.1') &&
         (url.pathname.startsWith('/api/images/') ||
-          /^\/api\/(categories|brands)\/[^/]+\/image$/.test(url.pathname))
+          /^\/api\/(categories|brands|products)\/[^/]+\/image$/.test(url.pathname))
       ) {
         return `${API_ORIGIN}${url.pathname}${url.search}${url.hash}`;
       }
