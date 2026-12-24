@@ -495,6 +495,28 @@ export default function ProductManagement() {
   };
 
   // Attribute & Combination Variant helpers
+  const COMMON_COLOR_HEX = {
+    black: '#000000',
+    white: '#FFFFFF',
+    red: '#DC2626',
+    blue: '#2563EB',
+    green: '#16A34A',
+    grey: '#6B7280',
+    gray: '#6B7280',
+    yellow: '#EAB308',
+    orange: '#EA580C',
+    ivory: '#FFFFF0',
+    beige: '#F5F5DC',
+    cream: '#FEF3C7',
+    sand: '#D6C4A1',
+    brown: '#92400E',
+    pink: '#EC4899',
+    purple: '#9333EA',
+    gold: '#D97706',
+    silver: '#CBD5E1',
+    terracotta: '#C2410C'
+  };
+  const inferColorHex = name => COMMON_COLOR_HEX[String(name || '').trim().toLowerCase()] || null;
   const ATTRIBUTE_TYPES = ['Colour', 'Size', 'Thickness', 'Weight', 'Length', 'Packaging', 'Material', 'Model', 'Custom'];
 
   const addAttributeGroup = selectedType => {
@@ -539,6 +561,15 @@ export default function ProductManagement() {
       ...prev,
       attributes: (prev.attributes || []).filter((_, i) => i !== attrIdx)
     }));
+    setOptionDrafts(prev => {
+      const next = {};
+      Object.entries(prev).forEach(([k, v]) => {
+        const idx = Number(k);
+        if (idx < attrIdx) next[idx] = v;
+        else if (idx > attrIdx) next[idx - 1] = v;
+      });
+      return next;
+    });
   };
 
   const addAttributeOption = attrIdx => {
@@ -556,10 +587,30 @@ export default function ProductManagement() {
   const updateAttributeOption = (attrIdx, optIdx, field, val) => {
     setFormData(prev => {
       const updated = [...(prev.attributes || [])];
-      const opts = [...(updated[attrIdx]?.options || [])];
-      opts[optIdx] = { ...opts[optIdx], [field]: val };
-      updated[attrIdx] = { ...updated[attrIdx], options: opts };
-      return { ...prev, attributes: updated };
+      const targetAttr = updated[attrIdx];
+      const opts = [...(targetAttr?.options || [])];
+      const prevOpt = opts[optIdx] || {};
+      opts[optIdx] = { ...prevOpt, [field]: val };
+      updated[attrIdx] = { ...targetAttr, options: opts };
+
+      let nextVariants = prev.variants || [];
+      const isColourAttr = ['colour', 'color'].includes((targetAttr?.name || '').trim().toLowerCase());
+      if (isColourAttr && field === 'colorHex' && prevOpt.value) {
+        const optNameLower = String(prevOpt.value).trim().toLowerCase();
+        nextVariants = nextVariants.map(v => {
+          const matchesColor =
+            String(v.colorName || '').trim().toLowerCase() === optNameLower ||
+            (Array.isArray(v.attributes) &&
+              v.attributes.some(
+                a =>
+                  ['colour', 'color'].includes((a.name || '').trim().toLowerCase()) &&
+                  String(a.value || '').trim().toLowerCase() === optNameLower
+              ));
+          return matchesColor ? { ...v, colorHex: val } : v;
+        });
+      }
+
+      return { ...prev, attributes: updated, variants: nextVariants };
     });
   };
 
@@ -1986,10 +2037,13 @@ export default function ProductManagement() {
                                         key={optIdx}
                                         className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white border border-[#E2E8F0] text-[12.5px] font-medium text-[#1E293B]"
                                       >
-                                        {isColour && opt.colorHex && (
-                                          <span
-                                            className="w-3 h-3 rounded-full border border-[#CBD5E1] shrink-0"
-                                            style={{ backgroundColor: opt.colorHex }}
+                                        {isColour && (
+                                          <input
+                                            type="color"
+                                            value={/^#[0-9a-fA-F]{6}$/.test(opt.colorHex || '') ? opt.colorHex : '#000000'}
+                                            onChange={e => updateAttributeOption(attrIdx, optIdx, 'colorHex', e.target.value)}
+                                            title="Change colour"
+                                            className="w-4 h-4 rounded-full border border-[#CBD5E1] shrink-0 cursor-pointer bg-transparent p-0"
                                           />
                                         )}
                                         <span>{val}</span>
@@ -2012,12 +2066,21 @@ export default function ProductManagement() {
                                   type="text"
                                   placeholder={optionPlaceholder}
                                   value={optionDrafts[attrIdx]?.value || ''}
-                                  onChange={e =>
-                                    setOptionDrafts(prev => ({
-                                      ...prev,
-                                      [attrIdx]: { ...(prev[attrIdx] || { colorHex: '#000000' }), value: e.target.value }
-                                    }))
-                                  }
+                                  onChange={e => {
+                                    const nextVal = e.target.value;
+                                    const inferred = isColour ? inferColorHex(nextVal) : null;
+                                    setOptionDrafts(prev => {
+                                      const currentDraft = prev[attrIdx] || { colorHex: '#000000', manualColor: false };
+                                      return {
+                                        ...prev,
+                                        [attrIdx]: {
+                                          ...currentDraft,
+                                          value: nextVal,
+                                          colorHex: !currentDraft.manualColor && inferred ? inferred : currentDraft.colorHex
+                                        }
+                                      };
+                                    });
+                                  }}
                                   onKeyDown={e => {
                                     if (e.key === 'Enter') {
                                       e.preventDefault();
@@ -2036,7 +2099,7 @@ export default function ProductManagement() {
                                         };
                                         return { ...prev, attributes: updated };
                                       });
-                                      setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000' } }));
+                                      setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000', manualColor: false } }));
                                     }
                                   }}
                                   className="flex-1 min-w-[180px] h-[34px] px-3 bg-white text-[#1E293B] text-[13px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A]"
@@ -2045,19 +2108,28 @@ export default function ProductManagement() {
                                   <div className="flex items-center gap-1.5 h-[34px] px-2 bg-white rounded-md border border-[#E2E8F0]">
                                     <input
                                       type="color"
-                                      value={optionDrafts[attrIdx]?.colorHex || '#000000'}
+                                      value={/^#[0-9a-fA-F]{6}$/.test(optionDrafts[attrIdx]?.colorHex || '') ? optionDrafts[attrIdx].colorHex : '#000000'}
                                       onChange={e =>
                                         setOptionDrafts(prev => ({
                                           ...prev,
-                                          [attrIdx]: { ...(prev[attrIdx] || { value: '' }), colorHex: e.target.value }
+                                          [attrIdx]: { ...(prev[attrIdx] || { value: '' }), colorHex: e.target.value, manualColor: true }
                                         }))
                                       }
                                       className="w-5 h-5 rounded border-0 cursor-pointer bg-transparent p-0"
                                       title="Pick colour"
                                     />
-                                    <span className="text-[11px] font-mono text-[#64748B]">
-                                      {optionDrafts[attrIdx]?.colorHex || '#000000'}
-                                    </span>
+                                    <input
+                                      type="text"
+                                      value={optionDrafts[attrIdx]?.colorHex || '#000000'}
+                                      onChange={e =>
+                                        setOptionDrafts(prev => ({
+                                          ...prev,
+                                          [attrIdx]: { ...(prev[attrIdx] || { value: '' }), colorHex: e.target.value, manualColor: true }
+                                        }))
+                                      }
+                                      aria-label="Hex colour code"
+                                      className="w-[68px] text-[11px] font-mono text-[#475569] bg-transparent focus:outline-none"
+                                    />
                                   </div>
                                 )}
                                 <button
@@ -2078,7 +2150,7 @@ export default function ProductManagement() {
                                       };
                                       return { ...prev, attributes: updated };
                                     });
-                                    setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000' } }));
+                                    setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000', manualColor: false } }));
                                   }}
                                   className="px-3 h-[34px] rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-[12.5px] font-semibold cursor-pointer"
                                 >
@@ -2155,10 +2227,13 @@ export default function ProductManagement() {
                                     return (
                                       <td key={aIdx} className="px-3 py-2 font-medium text-[#1E293B] whitespace-nowrap">
                                         <span className="inline-flex items-center gap-1.5">
-                                          {matchedOptHex && (
-                                            <span
-                                              className="w-3 h-3 rounded-full border border-slate-300 flex-shrink-0"
-                                              style={{ backgroundColor: matchedOptHex }}
+                                          {isCol && (
+                                            <input
+                                              type="color"
+                                              value={/^#[0-9a-fA-F]{6}$/.test(matchedOptHex || '') ? matchedOptHex : '#000000'}
+                                              onChange={e => updateCombinationRow(i, 'colorHex', e.target.value)}
+                                              title="Change variant colour"
+                                              className="w-4 h-4 rounded-full border border-slate-300 flex-shrink-0 cursor-pointer bg-transparent p-0"
                                             />
                                           )}
                                           <span>{matchedAttr?.value || '-'}</span>
