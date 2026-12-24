@@ -817,30 +817,22 @@ export default function ProductManagement() {
 
       if (editingProduct) {
         const id = editingProduct._id || editingProduct.id || editingProduct.sku;
-        await updateAdminProduct(id, payload);
-        const [productsData, persistedProduct] = await Promise.all([
-          fetchAdminProducts(),
-          fetchAdminProductById(id)
-        ]);
-        const persistedProducts = Array.isArray(productsData?.products) ? productsData.products : [];
-        if (!persistedProduct) {
+        const savedProduct = await updateAdminProduct(id, payload);
+        if (!savedProduct) {
           throw new Error('The updated product was not returned by the product API. Refresh and check the product before proceeding.');
         }
-        verifyPersistedProduct(persistedProduct, payload);
-        setProducts(persistedProducts);
+        verifyPersistedProduct(savedProduct, payload);
+        setProducts(prev =>
+          prev.map(p => (String(p._id || p.id || p.sku) === String(id) ? savedProduct : p))
+        );
         setSuccess(`Product '${formData.name}' updated.`);
       } else {
         const created = await createAdminProduct(payload);
-        const [productsData, persistedProduct] = await Promise.all([
-          fetchAdminProducts(),
-          fetchAdminProductById(created._id || created.id || created.sku)
-        ]);
-        const persistedProducts = Array.isArray(productsData?.products) ? productsData.products : [];
-        if (!persistedProduct) {
+        if (!created) {
           throw new Error('The created product was not returned by the product API. Refresh and check the product before proceeding.');
         }
-        verifyPersistedProduct(persistedProduct, payload);
-        setProducts(persistedProducts);
+        verifyPersistedProduct(created, payload);
+        setProducts(prev => [created, ...prev]);
         setSuccess(`Product '${formData.name}' created.`);
       }
       setShowModal(false);

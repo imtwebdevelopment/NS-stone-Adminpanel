@@ -28,7 +28,7 @@ const loadImageElement = objectUrl =>
  */
 export const convertImageToWebP = async (
   file,
-  { maxWidth = 1600, maxHeight = 1600, quality = 0.82 } = {}
+  { maxWidth = 1200, maxHeight = 1200, quality = 0.78 } = {}
 ) => {
   if (!isImageFile(file)) {
     throw new Error('Please select a valid image file (PNG, JPG, JPEG, WebP, GIF, BMP, SVG, AVIF).');

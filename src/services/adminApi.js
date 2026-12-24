@@ -59,7 +59,8 @@ export const uploadAdminBrandImage = (id, file) => {
   const formData = new FormData();
   formData.append('image', file);
   return api.post(`/brands/${encodeURIComponent(id)}/image`, formData, {
-    headers: { 'Content-Type': 'multipart/form-data' }
+    headers: { 'Content-Type': 'multipart/form-data' },
+    timeout: 120000
   }).then(responseData);
 };
 
@@ -75,10 +76,10 @@ export const fetchAdminProductById = id =>
   api.get(`/products/admin/${encodeURIComponent(id)}`).then(responseData);
 
 export const createAdminProduct = productData =>
-  api.post('/products', productData).then(responseData);
+  api.post('/products', productData, { timeout: 120000 }).then(responseData);
 
 export const updateAdminProduct = (id, productData) =>
-  api.put(`/products/${encodeURIComponent(id)}`, productData).then(responseData);
+  api.put(`/products/${encodeURIComponent(id)}`, productData, { timeout: 120000 }).then(responseData);
 
 export const updateAdminProductPrice = (id, pricingData) =>
   api.patch(`/products/${encodeURIComponent(id)}/price`, pricingData).then(responseData);
@@ -111,7 +112,7 @@ export const previewCatalogImportApi = (payload = {}) =>
   api.post('/catalog/preview', payload).then(responseData);
 
 export const confirmCatalogImportApi = payload =>
-  api.post('/catalog/confirm-import', payload).then(responseData);
+  api.post('/catalog/confirm-import', payload, { timeout: 120000 }).then(responseData);
 
 // Delivery & Pincode Management
 export const fetchAdminDeliverySettings = () =>
