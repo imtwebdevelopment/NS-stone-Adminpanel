@@ -368,7 +368,8 @@ export default function ProductManagement() {
           options: Array.isArray(attr.options)
             ? attr.options.map(opt => ({
               value: opt.label || opt.value || '',
-              colorHex: opt.colorHex || opt.colorCode || '#000000'
+              colorHex: opt.colorHex || opt.colorCode || '#000000',
+              image: opt.image || ''
             }))
             : []
         }))
@@ -595,7 +596,7 @@ export default function ProductManagement() {
 
       let nextVariants = prev.variants || [];
       const isColourAttr = ['colour', 'color'].includes((targetAttr?.name || '').trim().toLowerCase());
-      if (isColourAttr && field === 'colorHex' && prevOpt.value) {
+      if (isColourAttr && (field === 'colorHex' || field === 'image') && prevOpt.value) {
         const optNameLower = String(prevOpt.value).trim().toLowerCase();
         nextVariants = nextVariants.map(v => {
           const matchesColor =
@@ -606,7 +607,12 @@ export default function ProductManagement() {
                   ['colour', 'color'].includes((a.name || '').trim().toLowerCase()) &&
                   String(a.value || '').trim().toLowerCase() === optNameLower
               ));
-          return matchesColor ? { ...v, colorHex: val } : v;
+          if (!matchesColor) return v;
+          if (field === 'colorHex') return { ...v, colorHex: val };
+          return {
+            ...v,
+            image: val ? { data: val, contentType: 'image/webp' } : { data: '', contentType: '' }
+          };
         });
       }
 
@@ -651,6 +657,9 @@ export default function ProductManagement() {
                 value: opt.value.trim(),
                 colorHex: attr.name.toLowerCase() === 'colour' || attr.name.toLowerCase() === 'color'
                   ? (opt.colorHex || '#000000')
+                  : '',
+                image: attr.name.toLowerCase() === 'colour' || attr.name.toLowerCase() === 'color'
+                  ? (opt.image || '')
                   : ''
               }
             ]);
@@ -676,12 +685,16 @@ export default function ProductManagement() {
         const comboName = combo.map(c => c.value).join(' / ');
 
         if (matched) {
+          const hasExistingImage = Boolean(matched.image && (typeof matched.image === 'string' ? matched.image : matched.image.data));
           return {
             ...matched,
             name: comboName,
             attributes: combo.map(({ name, value }) => ({ name, value })),
             colorName: colourAttr ? colourAttr.value : (matched.colorName || ''),
-            colorHex: colourAttr ? colourAttr.colorHex : (matched.colorHex || '')
+            colorHex: colourAttr ? colourAttr.colorHex : (matched.colorHex || ''),
+            image: hasExistingImage
+              ? matched.image
+              : (colourAttr?.image ? { data: colourAttr.image, contentType: 'image/webp' } : { data: '', contentType: '' })
           };
         }
 
@@ -695,7 +708,7 @@ export default function ProductManagement() {
           stock: prev.stock !== '' && prev.stock != null ? Number(prev.stock) : 0,
           sku: `${skuPrefix}-${idx + 1}`,
           isActive: true,
-          image: { data: '', contentType: '' }
+          image: colourAttr?.image ? { data: colourAttr.image, contentType: 'image/webp' } : { data: '', contentType: '' }
         };
       });
 
@@ -839,6 +852,9 @@ export default function ProductManagement() {
                 label: (opt.value || opt.label || '').trim(),
                 colorHex: (attr.name || '').trim().toLowerCase() === 'colour' || (attr.name || '').trim().toLowerCase() === 'color'
                   ? (opt.colorHex || '#000000')
+                  : '',
+                image: (attr.name || '').trim().toLowerCase() === 'colour' || (attr.name || '').trim().toLowerCase() === 'color'
+                  ? (opt.image || '')
                   : ''
               }))
           }))
@@ -2046,7 +2062,39 @@ export default function ProductManagement() {
                                             className="w-4 h-4 rounded-full border border-[#CBD5E1] shrink-0 cursor-pointer bg-transparent p-0"
                                           />
                                         )}
+                                        {isColour && opt.image && (
+                                          <img
+                                            src={opt.image}
+                                            alt={val}
+                                            className="w-5 h-5 rounded object-cover border border-[#CBD5E1] shrink-0"
+                                          />
+                                        )}
                                         <span>{val}</span>
+                                        {isColour && (
+                                          <label
+                                            className="ml-0.5 text-[11px] font-medium text-[#16A34A] hover:underline cursor-pointer"
+                                            title={opt.image ? 'Change colour image' : 'Upload colour image'}
+                                          >
+                                            {opt.image ? 'Img✓' : '+Img'}
+                                            <input
+                                              type="file"
+                                              accept="image/*"
+                                              className="hidden"
+                                              onChange={async e => {
+                                                const file = e.target.files?.[0];
+                                                if (!file) return;
+                                                try {
+                                                  const converted = await convertImageToWebP(file, { maxWidth: 900, maxHeight: 900, quality: 0.78 });
+                                                  updateAttributeOption(attrIdx, optIdx, 'image', converted.dataUrl);
+                                                } catch (err) {
+                                                  alert(err.message || 'Failed to upload colour image.');
+                                                } finally {
+                                                  e.target.value = '';
+                                                }
+                                              }}
+                                            />
+                                          </label>
+                                        )}
                                         <button
                                           type="button"
                                           onClick={() => removeAttributeOption(attrIdx, optIdx)}
@@ -2087,6 +2135,7 @@ export default function ProductManagement() {
                                       const draftVal = (optionDrafts[attrIdx]?.value || '').trim();
                                       if (!draftVal) return;
                                       const draftHex = optionDrafts[attrIdx]?.colorHex || '#000000';
+                                      const draftImage = optionDrafts[attrIdx]?.image || '';
                                       setFormData(prev => {
                                         const updated = [...(prev.attributes || [])];
                                         const existingOpts = (updated[attrIdx]?.options || []).filter(o => (o.value || '').trim() !== '');
@@ -2095,11 +2144,11 @@ export default function ProductManagement() {
                                         }
                                         updated[attrIdx] = {
                                           ...updated[attrIdx],
-                                          options: [...existingOpts, { value: draftVal, colorHex: draftHex }]
+                                          options: [...existingOpts, { value: draftVal, colorHex: draftHex, image: draftImage }]
                                         };
                                         return { ...prev, attributes: updated };
                                       });
-                                      setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000', manualColor: false } }));
+                                      setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000', image: '', manualColor: false } }));
                                     }
                                   }}
                                   className="flex-1 min-w-[180px] h-[34px] px-3 bg-white text-[#1E293B] text-[13px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A]"
@@ -2132,12 +2181,47 @@ export default function ProductManagement() {
                                     />
                                   </div>
                                 )}
+                                {isColour && (
+                                  <label className="inline-flex items-center gap-1.5 h-[34px] px-2.5 bg-white rounded-md border border-dashed border-[#CBD5E1] hover:border-[#16A34A] text-[12px] font-medium text-[#475569] cursor-pointer">
+                                    {optionDrafts[attrIdx]?.image ? (
+                                      <img
+                                        src={optionDrafts[attrIdx].image}
+                                        alt="Colour preview"
+                                        className="w-5 h-5 rounded object-cover border border-slate-200"
+                                      />
+                                    ) : (
+                                      <Upload className="w-3.5 h-3.5 text-[#16A34A]" />
+                                    )}
+                                    <span>{optionDrafts[attrIdx]?.image ? 'Change Img' : 'Colour Img'}</span>
+                                    <input
+                                      type="file"
+                                      accept="image/*"
+                                      className="hidden"
+                                      onChange={async e => {
+                                        const file = e.target.files?.[0];
+                                        if (!file) return;
+                                        try {
+                                          const converted = await convertImageToWebP(file, { maxWidth: 900, maxHeight: 900, quality: 0.78 });
+                                          setOptionDrafts(prev => ({
+                                            ...prev,
+                                            [attrIdx]: { ...(prev[attrIdx] || { value: '', colorHex: '#000000' }), image: converted.dataUrl }
+                                          }));
+                                        } catch (err) {
+                                          alert(err.message || 'Failed to upload colour image.');
+                                        } finally {
+                                          e.target.value = '';
+                                        }
+                                      }}
+                                    />
+                                  </label>
+                                )}
                                 <button
                                   type="button"
                                   onClick={() => {
                                     const draftVal = (optionDrafts[attrIdx]?.value || '').trim();
                                     if (!draftVal) return;
                                     const draftHex = optionDrafts[attrIdx]?.colorHex || '#000000';
+                                    const draftImage = optionDrafts[attrIdx]?.image || '';
                                     setFormData(prev => {
                                       const updated = [...(prev.attributes || [])];
                                       const existingOpts = (updated[attrIdx]?.options || []).filter(o => (o.value || '').trim() !== '');
@@ -2146,11 +2230,11 @@ export default function ProductManagement() {
                                       }
                                       updated[attrIdx] = {
                                         ...updated[attrIdx],
-                                        options: [...existingOpts, { value: draftVal, colorHex: draftHex }]
+                                        options: [...existingOpts, { value: draftVal, colorHex: draftHex, image: draftImage }]
                                       };
                                       return { ...prev, attributes: updated };
                                     });
-                                    setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000', manualColor: false } }));
+                                    setOptionDrafts(prev => ({ ...prev, [attrIdx]: { value: '', colorHex: '#000000', image: '', manualColor: false } }));
                                   }}
                                   className="px-3 h-[34px] rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-[12.5px] font-semibold cursor-pointer"
                                 >
