@@ -1845,23 +1845,24 @@ export default function ProductManagement() {
                         Add different product options such as Colour, Size, Thickness, Weight and Packaging.
                       </p>
                     </div>
-                    <div className="relative inline-block" ref={variationMenuRef}>
-                      <button
-                        type="button"
-                        aria-expanded={showVariationTypeMenu}
-                        aria-haspopup="listbox"
-                        onClick={e => {
-                          if (!showVariationTypeMenu) {
-                            const rect = e.currentTarget.getBoundingClientRect();
-                            const spaceBelow = window.innerHeight - rect.bottom;
-                            setVariationMenuDirection(spaceBelow < 340 ? 'up' : 'down');
-                          }
-                          setShowVariationTypeMenu(prev => !prev);
-                        }}
-                        className="px-4 py-2 rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-[13px] font-semibold shadow-sm cursor-pointer transition-colors"
-                      >
-                        + Add Attribute
-                      </button>
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="relative inline-block" ref={variationMenuRef}>
+                        <button
+                          type="button"
+                          aria-expanded={showVariationTypeMenu}
+                          aria-haspopup="listbox"
+                          onClick={e => {
+                            if (!showVariationTypeMenu) {
+                              const rect = e.currentTarget.getBoundingClientRect();
+                              const spaceBelow = window.innerHeight - rect.bottom;
+                              setVariationMenuDirection(spaceBelow < 340 ? 'up' : 'down');
+                            }
+                            setShowVariationTypeMenu(prev => !prev);
+                          }}
+                          className="px-4 py-2 rounded-md bg-[#16A34A] hover:bg-[#15803D] text-white text-[13px] font-semibold shadow-sm cursor-pointer transition-colors"
+                        >
+                          + Add Attribute
+                        </button>
                       {showVariationTypeMenu && (
                         <div
                           role="listbox"
@@ -1898,6 +1899,31 @@ export default function ProductManagement() {
                           })}
                         </div>
                       )}
+                      </div>
+
+                      {(() => {
+                        const hasColour = (formData.attributes || []).some(
+                          a => ['colour', 'color'].includes((a.name || '').trim().toLowerCase())
+                        );
+                        return (
+                          <button
+                            type="button"
+                            disabled={hasColour}
+                            onClick={() => addAttributeGroup('Colour')}
+                            className={`px-3.5 py-2 rounded-md text-[13px] font-semibold border transition-colors inline-flex items-center gap-1.5 ${
+                              hasColour
+                                ? 'bg-slate-50 text-[#94A3B8] border-[#E2E8F0] cursor-not-allowed'
+                                : 'bg-[#F0FDF4] text-[#15803D] border-[#BBF7D0] hover:bg-[#DCFCE7] cursor-pointer'
+                            }`}
+                          >
+                            <span
+                              className="w-3 h-3 rounded-full border border-black/15 inline-block"
+                              style={{ background: 'linear-gradient(135deg, #ef4444, #3b82f6, #16a34a)' }}
+                            />
+                            <span>{hasColour ? 'Colour Variant Added' : '+ Add Colour Variant'}</span>
+                          </button>
+                        );
+                      })()}
                     </div>
                   </div>
 
@@ -2118,9 +2144,25 @@ export default function ProductManagement() {
                                     const matchedAttr = (v.attributes || []).find(
                                       va => (va.name || '').toLowerCase() === attr.name.trim().toLowerCase()
                                     );
+                                    const isCol = ['colour', 'color'].includes(attr.name.trim().toLowerCase());
+                                    const matchedOptHex = isCol
+                                      ? (v.colorHex ||
+                                          (attr.options || []).find(
+                                            o => (o.value || o.label || '').trim().toLowerCase() === (matchedAttr?.value || '').trim().toLowerCase()
+                                          )?.colorHex ||
+                                          '')
+                                      : '';
                                     return (
                                       <td key={aIdx} className="px-3 py-2 font-medium text-[#1E293B] whitespace-nowrap">
-                                        {matchedAttr?.value || '-'}
+                                        <span className="inline-flex items-center gap-1.5">
+                                          {matchedOptHex && (
+                                            <span
+                                              className="w-3 h-3 rounded-full border border-slate-300 flex-shrink-0"
+                                              style={{ backgroundColor: matchedOptHex }}
+                                            />
+                                          )}
+                                          <span>{matchedAttr?.value || '-'}</span>
+                                        </span>
                                       </td>
                                     );
                                   })
