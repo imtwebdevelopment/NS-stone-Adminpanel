@@ -1402,6 +1402,12 @@ export default function ProductManagement() {
               </div>
 
               <form onSubmit={handleSubmit} className="min-h-0 space-y-4 overflow-y-auto p-4 sm:p-6">
+                {error && (
+                  <div className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 px-3.5 py-2.5 text-[13px] text-red-700">
+                    <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                    <span>{error}</span>
+                  </div>
+                )}
                 <div>
                   <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
                     Product Title *
@@ -1429,8 +1435,7 @@ export default function ProductManagement() {
                           const category = e.target.value;
                           const selectedBrand = brands.find(brand =>
                             brand.name === formData.brand &&
-                            Array.isArray(brand.categories) &&
-                            brand.categories.includes(category)
+                            (!Array.isArray(brand.categories) || brand.categories.length === 0 || brand.categories.includes(category))
                           );
                           setFormData({ ...formData, category, brand: selectedBrand?.name || '' });
                         }}
