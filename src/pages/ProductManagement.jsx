@@ -29,6 +29,7 @@ import {
 } from '../services/adminApi';
 import { getProductStockStatus, getStockStatusClass } from '../utils/productStock';
 import { convertImageToWebP, isImageFile } from '../utils/imageConverter';
+import { generateSeoKeywords, normalizeSeoKeywords } from '../utils/seoKeywords';
 
 const verifyPersistedProduct = (product, expected) => {
   const savedDiscountPrice = product.discountPrice == null || Number(product.discountPrice) <= 0
@@ -97,8 +98,10 @@ export default function ProductManagement() {
   // Product Form Modal State
   const [showModal, setShowModal] = useState(false);
   const [editingProduct, setEditingProduct] = useState(null);
+  const [seoKeywordsManuallyEdited, setSeoKeywordsManuallyEdited] = useState(false);
   const initialFormState = {
     name: '',
+    seoKeywords: '',
     category: '',
     brand: '',
     sku: '',
@@ -244,8 +247,27 @@ export default function ProductManagement() {
     };
   }, []);
 
+  const resolveCategoryLabel = categoryValue => {
+    const matched = categories.find(c => (c.slug || c.name) === categoryValue || c.name === categoryValue);
+    return matched?.name || categoryValue || '';
+  };
+
+  const applyAutoSeoKeywords = nextForm => {
+    if (seoKeywordsManuallyEdited) return nextForm;
+    return {
+      ...nextForm,
+      seoKeywords: generateSeoKeywords({
+        name: nextForm.name,
+        brand: nextForm.brand,
+        categoryName: resolveCategoryLabel(nextForm.category),
+        category: nextForm.category
+      })
+    };
+  };
+
   const openAddModal = () => {
     setEditingProduct(null);
+    setSeoKeywordsManuallyEdited(false);
     setFormData({
       ...initialFormState,
       category: categories[0]?.slug || categories[0]?.name || ''
@@ -272,6 +294,10 @@ export default function ProductManagement() {
 
     setLoadingProductId('');
     setEditingProduct(prod);
+    const savedSeoKeywords = normalizeSeoKeywords(prod.seoKeywords || '');
+    setSeoKeywordsManuallyEdited(Boolean(savedSeoKeywords));
+    const resolvedCategory = prod.category || categories[0]?.slug || '';
+    const resolvedBrand = prod.brandRef?.name || prod.brand || '';
     const regularPrice = prod.originalPrice ?? (prod.price != null && prod.price !== '' ? prod.price : '');
     const savedDiscountPrice = prod.discountPrice ?? prod.offerPrice;
     const hasDiscount = regularPrice !== '' &&
@@ -377,6 +403,12 @@ export default function ProductManagement() {
       variants: Array.isArray(prod.variants) && prod.variants.length > 0
         ? prod.variants
         : [],
+      seoKeywords: savedSeoKeywords || generateSeoKeywords({
+        name: prod.name || '',
+        brand: resolvedBrand,
+        categoryName: prod.categoryRef?.name || resolveCategoryLabel(resolvedCategory),
+        category: resolvedCategory
+      }),
       isFeatured: Boolean(prod.isFeatured),
       isBestSeller: Boolean(prod.isBestSeller),
       isActive: prod.isActive !== false
@@ -877,6 +909,12 @@ export default function ProductManagement() {
               : { data: '', contentType: '' },
             size: variant.size?.trim() || ''
           })),
+        seoKeywords: normalizeSeoKeywords(formData.seoKeywords) || generateSeoKeywords({
+          name: formData.name,
+          brand: formData.brand,
+          categoryName: resolveCategoryLabel(formData.category),
+          category: formData.category
+        }),
         isFeatured: Boolean(formData.isFeatured),
         isBestSeller: Boolean(formData.isBestSeller),
         isActive: formData.isActive !== false
@@ -1475,9 +1513,52 @@ export default function ProductManagement() {
                     type="text"
                     required
                     value={formData.name}
-                    onChange={e => setFormData({ ...formData, name: e.target.value })}
+                    onChange={e => {
+                      const nextName = e.target.value;
+                      setFormData(prev => applyAutoSeoKeywords({ ...prev, name: nextName }));
+                    }}
                     className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
                   />
+                </div>
+
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block text-[13.5px] font-semibold text-[#1E293B]">
+                      SEO Keywords
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSeoKeywordsManuallyEdited(false);
+                        setFormData(prev => ({
+                          ...prev,
+                          seoKeywords: generateSeoKeywords({
+                            name: prev.name,
+                            brand: prev.brand,
+                            categoryName: resolveCategoryLabel(prev.category),
+                            category: prev.category
+                          })
+                        }));
+                      }}
+                      className="text-[12px] font-medium text-[#16A34A] hover:text-[#15803D] cursor-pointer"
+                    >
+                      Auto-generate from Title
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={formData.seoKeywords}
+                    onChange={e => {
+                      const value = e.target.value;
+                      setSeoKeywordsManuallyEdited(Boolean(value.trim()));
+                      setFormData(prev => ({ ...prev, seoKeywords: value }));
+                    }}
+                    placeholder="Auto-generated when you enter Product Title (comma-separated)"
+                    className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                  />
+                  <p className="mt-1 text-[11.5px] text-[#64748B]">
+                    Automatically generated from the product title. You can customize comma-separated keywords for search & SEO.
+                  </p>
                 </div>
 
                 <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -1496,7 +1577,11 @@ export default function ProductManagement() {
                             brand.name === formData.brand &&
                             (!Array.isArray(brand.categories) || brand.categories.length === 0 || brand.categories.includes(category))
                           );
-                          setFormData({ ...formData, category, brand: selectedBrand?.name || '' });
+                          setFormData(prev => applyAutoSeoKeywords({
+                            ...prev,
+                            category,
+                            brand: selectedBrand?.name || ''
+                          }));
                         }}
                         className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
                       >
@@ -1518,7 +1603,10 @@ export default function ProductManagement() {
                     <div className="relative">
                       <select
                         value={formData.brand}
-                        onChange={e => setFormData({ ...formData, brand: e.target.value })}
+                        onChange={e => {
+                          const nextBrand = e.target.value;
+                          setFormData(prev => applyAutoSeoKeywords({ ...prev, brand: nextBrand }));
+                        }}
                         className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
                       >
                         <option value="">No identifiable brand</option>
