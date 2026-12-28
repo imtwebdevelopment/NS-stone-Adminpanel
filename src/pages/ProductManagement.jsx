@@ -1029,11 +1029,9 @@ export default function ProductManagement() {
     activePage * pageSize
   );
 
-  const applicableBrands = brands.filter(brand => {
-    if (!formData.category) return true;
-    if (!Array.isArray(brand.categories) || brand.categories.length === 0) return true;
-    return brand.categories.includes(formData.category);
-  });
+  const availableBrands = [...brands].sort((a, b) =>
+    (a.name || '').localeCompare(b.name || '')
+  );
 
   const activeProductsCount = products.filter(p => p.isActive !== false).length;
   const draftProductsCount = products.length - activeProductsCount;
@@ -1573,14 +1571,9 @@ export default function ProductManagement() {
                         value={formData.category}
                         onChange={e => {
                           const category = e.target.value;
-                          const selectedBrand = brands.find(brand =>
-                            brand.name === formData.brand &&
-                            (!Array.isArray(brand.categories) || brand.categories.length === 0 || brand.categories.includes(category))
-                          );
                           setFormData(prev => applyAutoSeoKeywords({
                             ...prev,
-                            category,
-                            brand: selectedBrand?.name || ''
+                            category
                           }));
                         }}
                         className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
@@ -1610,7 +1603,7 @@ export default function ProductManagement() {
                         className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
                       >
                         <option value="">No identifiable brand</option>
-                        {applicableBrands.map(brand => (
+                        {availableBrands.map(brand => (
                           <option key={brand._id || brand.slug} value={brand.name}>{brand.name}</option>
                         ))}
                       </select>
