@@ -595,7 +595,7 @@ export default function ProductManagement() {
       updated[attrIdx] = { ...targetAttr, options: opts };
 
       let nextVariants = prev.variants || [];
-      const isColourAttr = ['colour', 'color'].includes((targetAttr?.name || '').trim().toLowerCase());
+      const isColourAttr = ['colour', 'color', 'shade'].includes((targetAttr?.name || '').trim().toLowerCase());
       if (isColourAttr && (field === 'colorHex' || field === 'image') && prevOpt.value) {
         const optNameLower = String(prevOpt.value).trim().toLowerCase();
         nextVariants = nextVariants.map(v => {
@@ -604,7 +604,7 @@ export default function ProductManagement() {
             (Array.isArray(v.attributes) &&
               v.attributes.some(
                 a =>
-                  ['colour', 'color'].includes((a.name || '').trim().toLowerCase()) &&
+                  ['colour', 'color', 'shade'].includes((a.name || '').trim().toLowerCase()) &&
                   String(a.value || '').trim().toLowerCase() === optNameLower
               ));
           if (!matchesColor) return v;
@@ -850,10 +850,10 @@ export default function ProductManagement() {
               .filter(opt => (opt.value || opt.label || '').trim() !== '')
               .map(opt => ({
                 label: (opt.value || opt.label || '').trim(),
-                colorHex: (attr.name || '').trim().toLowerCase() === 'colour' || (attr.name || '').trim().toLowerCase() === 'color'
+                colorHex: ['colour', 'color', 'shade'].includes((attr.name || '').trim().toLowerCase())
                   ? (opt.colorHex || '#000000')
                   : '',
-                image: (attr.name || '').trim().toLowerCase() === 'colour' || (attr.name || '').trim().toLowerCase() === 'color'
+                image: ['colour', 'color', 'shade'].includes((attr.name || '').trim().toLowerCase())
                   ? (opt.image || '')
                   : ''
               }))
