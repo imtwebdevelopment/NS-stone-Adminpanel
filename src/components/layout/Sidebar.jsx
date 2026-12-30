@@ -13,7 +13,8 @@ import {
   Mail,
   Users,
   ShoppingBag,
-  Truck
+  Truck,
+  Ticket
 } from 'lucide-react';
 import { useAdminAuth } from '../../context/AdminAuthContext';
 
@@ -119,6 +120,7 @@ export default function Sidebar({ mobileOpen = false, onClose }) {
       items: [
         { name: 'Orders', path: '/orders', icon: ShoppingBag },
         { name: 'Delivery & Pincodes', path: '/delivery', icon: Truck },
+        { name: 'Coupons', path: '/coupons', icon: Ticket },
         { name: 'Categories', path: '/categories', icon: Layers },
         { name: 'Brands', path: '/brands', icon: Tag },
         { name: 'Products', path: '/products', icon: Package },

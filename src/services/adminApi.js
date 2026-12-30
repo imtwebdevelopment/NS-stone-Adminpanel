@@ -141,3 +141,16 @@ export const upsertAdminPincode = pincodeData =>
 
 export const deleteAdminPincode = id =>
   api.delete(`/pincodes/${encodeURIComponent(id)}`).then(responseData);
+
+// Coupon Management
+export const fetchAdminCoupons = () =>
+  api.get('/coupons/admin').then(responseData);
+
+export const createAdminCoupon = couponData =>
+  api.post('/coupons', couponData).then(responseData);
+
+export const updateAdminCoupon = (id, couponData) =>
+  api.put(`/coupons/${encodeURIComponent(id)}`, couponData).then(responseData);
+
+export const deleteAdminCoupon = id =>
+  api.delete(`/coupons/${encodeURIComponent(id)}`).then(responseData);
