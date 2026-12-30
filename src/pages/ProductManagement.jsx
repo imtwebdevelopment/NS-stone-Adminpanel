@@ -12,7 +12,8 @@ import {
   AlertCircle,
   ChevronDown,
   IndianRupee,
-  Layers
+  Layers,
+  Mic
 } from 'lucide-react';
 import Topbar from '../components/layout/Topbar';
 import PageLoader from '../components/common/PageLoader';
@@ -35,6 +36,7 @@ import {
 } from '../utils/productStock';
 import { convertImageToWebP, isImageFile } from '../utils/imageConverter';
 import { generateSeoKeywords, normalizeSeoKeywords } from '../utils/seoKeywords';
+import { matchesProductSearch } from '../utils/productSearch';
 
 const verifyPersistedProduct = (product, expected) => {
   const savedDiscountPrice = product.discountPrice == null || Number(product.discountPrice) <= 0
@@ -64,6 +66,9 @@ export default function ProductManagement() {
   const [categories, setCategories] = useState([]);
   const [brands, setBrands] = useState([]);
   const [search, setSearch] = useState('');
+  const [voiceListening, setVoiceListening] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState('');
+  const voiceRecognitionRef = useRef(null);
   const [selectedCategory, setSelectedCategory] = useState('All');
   const [selectedBrand, setSelectedBrand] = useState('All');
   const [selectedStatus, setSelectedStatus] = useState('All');
@@ -1018,12 +1023,95 @@ export default function ProductManagement() {
     }
   };
 
+  const stopVoiceSearch = () => {
+    const recognition = voiceRecognitionRef.current;
+    voiceRecognitionRef.current = null;
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try {
+        recognition.stop();
+      } catch {
+        // Ignore errors if speech recognition has already stopped.
+      }
+    }
+    setVoiceListening(false);
+  };
+
+  const startVoiceSearch = () => {
+    stopVoiceSearch();
+    setVoiceNotice('');
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) {
+      setVoiceNotice('Voice search is not supported in this browser. Try Chrome or Edge.');
+      return;
+    }
+    try {
+      const recognition = new SpeechRecognition();
+      recognition.lang = 'en-IN';
+      recognition.interimResults = true;
+      recognition.continuous = false;
+      recognition.maxAlternatives = 1;
+      voiceRecognitionRef.current = recognition;
+      setVoiceListening(true);
+
+      recognition.onresult = event => {
+        let transcript = '';
+        for (let index = 0; index < event.results.length; index += 1) {
+          transcript += event.results[index][0]?.transcript || '';
+        }
+        const spoken = transcript.replace(/\s+/g, ' ').trim();
+        if (spoken) {
+          setSearch(spoken);
+          setCurrentPage(1);
+        }
+      };
+
+      recognition.onerror = event => {
+        const code = event?.error || '';
+        voiceRecognitionRef.current = null;
+        setVoiceListening(false);
+        if (code === 'not-allowed' || code === 'service-not-allowed') {
+          setVoiceNotice('Microphone access denied. Please allow mic permission in your browser.');
+        } else if (code === 'no-speech') {
+          setVoiceNotice('No speech detected. Tap the mic and try again.');
+        } else if (code === 'audio-capture') {
+          setVoiceNotice('No microphone detected on this device.');
+        } else if (code !== 'aborted') {
+          setVoiceNotice('Could not capture voice. Tap the mic to retry.');
+        }
+      };
+
+      recognition.onend = () => {
+        voiceRecognitionRef.current = null;
+        setVoiceListening(false);
+      };
+
+      recognition.start();
+    } catch {
+      voiceRecognitionRef.current = null;
+      setVoiceListening(false);
+      setVoiceNotice('Unable to start microphone. Please check browser permissions.');
+    }
+  };
+
+  useEffect(() => () => {
+    const recognition = voiceRecognitionRef.current;
+    if (recognition) {
+      recognition.onresult = null;
+      recognition.onerror = null;
+      recognition.onend = null;
+      try {
+        recognition.stop();
+      } catch {
+        // Ignore cleanup errors.
+      }
+    }
+  }, []);
+
   const filteredProducts = products.filter(p => {
-    const matchSearch =
-      !search ||
-      p.name?.toLowerCase().includes(search.toLowerCase()) ||
-      p.sku?.toLowerCase().includes(search.toLowerCase()) ||
-      p.brand?.toLowerCase().includes(search.toLowerCase());
+    const matchSearch = matchesProductSearch(p, search);
 
     const matchCategory =
       selectedCategory === 'All' || p.category === selectedCategory;
@@ -1144,14 +1232,40 @@ export default function ProductManagement() {
           <div className="flex-1 flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3">
             {/* Search Input */}
             <div className="relative w-full min-w-0 flex-1 sm:w-auto sm:min-w-[220px]">
-              <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#94A3B8] absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={search}
-                onChange={e => { setSearch(e.target.value); setCurrentPage(1); }}
-                placeholder="Search products by title, SKU, brand..."
-                className="w-full h-[42px] pl-10 pr-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                onChange={e => {
+                  setSearch(e.target.value);
+                  setCurrentPage(1);
+                  if (voiceNotice) setVoiceNotice('');
+                }}
+                placeholder="Search by product name, model like MYK 335, SKU, brand or keyword..."
+                className="w-full h-[42px] pl-10 pr-11 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
               />
+              <button
+                type="button"
+                onClick={() => (voiceListening ? stopVoiceSearch() : startVoiceSearch())}
+                title={voiceListening ? 'Stop voice search' : 'Search by voice'}
+                aria-label={voiceListening ? 'Stop voice search' : 'Search by voice'}
+                aria-pressed={voiceListening}
+                className={`absolute right-2 top-1/2 -translate-y-1/2 inline-flex h-8 w-8 items-center justify-center rounded-md transition-colors cursor-pointer ${
+                  voiceListening
+                    ? 'bg-[#16A34A] text-white animate-pulse'
+                    : 'text-[#16A34A] hover:bg-[#F0FDF4]'
+                }`}
+              >
+                <Mic className="w-4 h-4" />
+              </button>
+              {voiceNotice && (
+                <p
+                  role="status"
+                  className="absolute left-0 top-full mt-1 z-20 whitespace-nowrap rounded bg-white px-1.5 py-0.5 text-[11px] font-medium text-rose-600 shadow-sm"
+                >
+                  {voiceNotice}
+                </p>
+              )}
             </div>
 
             {/* Category Dropdown */}

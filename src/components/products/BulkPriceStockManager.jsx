@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { bulkUpdateAdminProductsPricingStock } from '../../services/adminApi';
 import { getProductStockStatus, getStockStatusClass, getProductEffectiveStock } from '../../utils/productStock';
+import { matchesProductSearch } from '../../utils/productSearch';
 
 const PAGE_SIZE = 20;
 
@@ -130,14 +131,9 @@ export default function BulkPriceStockManager({ products = [], onProductsUpdated
   );
 
   const filteredProducts = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
+    const q = searchQuery.trim();
     if (!q) return products;
-    return products.filter(p => {
-      const name = (p.name || '').toLowerCase();
-      const sku = (p.sku || '').toLowerCase();
-      const category = (p.category || '').toLowerCase();
-      return name.includes(q) || sku.includes(q) || category.includes(q);
-    });
+    return products.filter(p => matchesProductSearch(p, q));
   }, [products, searchQuery]);
 
   const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE));
