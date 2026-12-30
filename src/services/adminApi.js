@@ -154,3 +154,6 @@ export const updateAdminCoupon = (id, couponData) =>
 
 export const deleteAdminCoupon = id =>
   api.delete(`/coupons/${encodeURIComponent(id)}`).then(responseData);
+
+export const fetchAdminCouponUsage = code =>
+  api.get(`/coupons/${encodeURIComponent(code)}/usage`).then(responseData);
