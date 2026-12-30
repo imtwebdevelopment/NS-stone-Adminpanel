@@ -103,6 +103,7 @@ export default function ProductManagement() {
     name: '',
     seoKeywords: '',
     category: '',
+    subcategory: '',
     brand: '',
     sku: '',
     shortDescription: '',
@@ -270,7 +271,8 @@ export default function ProductManagement() {
     setSeoKeywordsManuallyEdited(false);
     setFormData({
       ...initialFormState,
-      category: categories[0]?.slug || categories[0]?.name || ''
+      category: categories[0]?.slug || categories[0]?.name || '',
+      subcategory: ''
     });
     setImagePreview('');
     setAdditionalPreviews([]);
@@ -351,6 +353,7 @@ export default function ProductManagement() {
     setFormData({
       name: prod.name || '',
       category: prod.category || categories[0]?.slug || '',
+      subcategory: prod.subcategory || '',
       brand: prod.brand || '',
       sku: prod.sku || '',
       shortDescription: prod.shortDescription || '',
@@ -1573,7 +1576,8 @@ export default function ProductManagement() {
                           const category = e.target.value;
                           setFormData(prev => applyAutoSeoKeywords({
                             ...prev,
-                            category
+                            category,
+                            subcategory: ''
                           }));
                         }}
                         className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer"
@@ -1586,6 +1590,46 @@ export default function ProductManagement() {
                       </select>
                       <ChevronDown className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                     </div>
+
+                    {/* Sub Category (below Category) */}
+                    {(() => {
+                      const matchedCat = categories.find(
+                        c => (c.slug || c.name) === formData.category || c.name === formData.category
+                      );
+                      const subs = Array.isArray(matchedCat?.subcategories)
+                        ? matchedCat.subcategories
+                            .map(s => (typeof s === 'string' ? s : s?.name || '').trim())
+                            .filter(Boolean)
+                        : [];
+                      return (
+                        <div className="mt-3">
+                          <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
+                            Sub Category (optional)
+                          </label>
+                          <div className="relative">
+                            <select
+                              value={formData.subcategory || ''}
+                              onChange={e => setFormData(prev => ({ ...prev, subcategory: e.target.value }))}
+                              disabled={subs.length === 0}
+                              className="w-full h-[42px] pl-3.5 pr-8 bg-white text-[#1E293B] text-[14px] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] appearance-none cursor-pointer disabled:bg-[#F8FAFC] disabled:text-[#94A3B8] disabled:cursor-not-allowed"
+                            >
+                              <option value="">
+                                {subs.length === 0 ? 'No sub categories in this category' : 'Select sub category'}
+                              </option>
+                              {subs.length > 0 && formData.subcategory && !subs.includes(formData.subcategory) && (
+                                <option value={formData.subcategory}>{formData.subcategory}</option>
+                              )}
+                              {subs.map(subName => (
+                                <option key={subName} value={subName}>
+                                  {subName}
+                                </option>
+                              ))}
+                            </select>
+                            <ChevronDown className="w-4 h-4 text-[#64748B] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                          </div>
+                        </div>
+                      );
+                    })()}
                   </div>
 
                   {/* Brand */}

@@ -39,6 +39,7 @@ export default function CategoryManagement() {
     slug: '',
     description: '',
     image: '',
+    subcategories: [],
     isActive: true
   });
   const [imageMeta, setImageMeta] = useState(null);
@@ -75,6 +76,7 @@ export default function CategoryManagement() {
       slug: '',
       description: '',
       image: '',
+      subcategories: [],
       isActive: true
     });
     setImageMeta(null);
@@ -84,16 +86,80 @@ export default function CategoryManagement() {
 
   const openEditModal = cat => {
     setEditingCategory(cat);
+    const existingSubs = Array.isArray(cat.subcategories)
+      ? cat.subcategories.map(sub =>
+          typeof sub === 'string'
+            ? { name: sub, image: '' }
+            : { ...(sub._id ? { _id: sub._id } : {}), name: sub.name || '', image: sub.image || '' }
+        )
+      : [];
     setFormData({
       name: cat.name,
       slug: cat.slug,
       description: cat.description || '',
       image: cat.image || '',
+      subcategories: existingSubs,
       isActive: cat.isActive !== false
     });
     setImageMeta(null);
     setIsDragging(false);
     setShowModal(true);
+  };
+
+  const handleAddSubcategory = () => {
+    setFormData(prev => ({
+      ...prev,
+      subcategories: [...(prev.subcategories || []), { name: '', image: '' }]
+    }));
+  };
+
+  const handleSubcategoryNameChange = (index, value) => {
+    setFormData(prev => ({
+      ...prev,
+      subcategories: prev.subcategories.map((sub, i) =>
+        i === index ? { ...sub, name: value } : sub
+      )
+    }));
+  };
+
+  const handleSubcategoryImageFile = async (index, file) => {
+    if (!file) return;
+    if (!isImageFile(file)) {
+      setError('Please select a valid image file for the sub category.');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) {
+      setError('Sub category image must be 8 MB or less.');
+      return;
+    }
+    try {
+      setError('');
+      const converted = await convertImageToWebP(file);
+      setFormData(prev => ({
+        ...prev,
+        subcategories: prev.subcategories.map((sub, i) =>
+          i === index ? { ...sub, image: converted.dataUrl } : sub
+        )
+      }));
+    } catch (err) {
+      setError(err.message || 'Failed to convert sub category image to WebP.');
+    }
+  };
+
+  const handleRemoveSubcategoryImage = index => {
+    setFormData(prev => ({
+      ...prev,
+      subcategories: prev.subcategories.map((sub, i) =>
+        i === index ? { ...sub, image: '' } : sub
+      )
+    }));
+  };
+
+  const handleRemoveSubcategory = index => {
+    setFormData(prev => ({
+      ...prev,
+      subcategories: prev.subcategories.filter((_, i) => i !== index)
+    }));
   };
 
   const formatFileSize = bytes => {
@@ -134,15 +200,25 @@ export default function CategoryManagement() {
     setError('');
 
     try {
+      const cleanedPayload = {
+        ...formData,
+        subcategories: (formData.subcategories || [])
+          .filter(sub => sub && String(sub.name || '').trim())
+          .map(sub => ({
+            ...(sub._id ? { _id: sub._id } : {}),
+            name: String(sub.name).trim(),
+            image: sub.image || ''
+          }))
+      };
       if (editingCategory) {
         const id = editingCategory._id || editingCategory.id || editingCategory.slug;
-        const updated = await updateAdminCategory(id, formData);
+        const updated = await updateAdminCategory(id, cleanedPayload);
         setCategories(prev =>
           prev.map(c => ((c._id || c.id || c.slug) === id ? { ...c, ...updated } : c))
         );
         setSuccess(`Category '${formData.name}' updated successfully.`);
       } else {
-        const created = await createAdminCategory(formData);
+        const created = await createAdminCategory(cleanedPayload);
         setCategories(prev => [created, ...prev]);
         setSuccess(`Category '${formData.name}' created successfully.`);
       }
@@ -307,7 +383,7 @@ export default function CategoryManagement() {
 
                 <div className="pt-3 mt-4 border-t border-[#E2E8F0] flex items-center justify-between">
                   <span className="text-[12px] text-[#64748B] font-medium">
-                    {cat.brandCount || 0} brands · {cat.itemCount || 0} products
+                    {(cat.subcategories?.length || 0)} sub categories · {cat.brandCount || 0} brands · {cat.itemCount || 0} products
                   </span>
                   <div className="flex items-center gap-1">
                     <button
@@ -487,6 +563,105 @@ export default function CategoryManagement() {
                       </div>
                     )}
                   </div>
+                </div>
+
+                {/* Sub Categories Section (Name & Image only) */}
+                <div className="pt-2 border-t border-[#E2E8F0] space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <label className="block text-[13px] font-semibold text-[#1E293B]">
+                        Sub Categories ({formData.subcategories?.length || 0})
+                      </label>
+                      <p className="text-[11.5px] text-[#64748B]">
+                        Add sub category name and image inside this category
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleAddSubcategory}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#F0FDF4] hover:bg-[#DCFCE7] border border-[#BBF7D0] text-[#15803D] text-[12px] font-semibold cursor-pointer transition-colors shrink-0"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Sub Category</span>
+                    </button>
+                  </div>
+
+                  {(!formData.subcategories || formData.subcategories.length === 0) ? (
+                    <div className="rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-4 text-center text-[12.5px] text-[#64748B]">
+                      No sub categories added yet. Click &ldquo;Add Sub Category&rdquo; to create one.
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-0.5">
+                      {formData.subcategories.map((sub, idx) => (
+                        <div
+                          key={sub._id || `sub-${idx}`}
+                          className="flex items-center gap-3 p-2.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC]"
+                        >
+                          {/* Sub Category Image Upload */}
+                          <div className="relative shrink-0">
+                            <label
+                              className="w-14 h-14 rounded-lg border border-[#CBD5E1] bg-white hover:border-[#16A34A] flex flex-col items-center justify-center overflow-hidden cursor-pointer transition-colors"
+                              title={sub.image ? 'Change sub category image' : 'Upload sub category image'}
+                            >
+                              {sub.image ? (
+                                <img
+                                  src={sub.image}
+                                  alt={sub.name || `Sub category ${idx + 1}`}
+                                  className="w-full h-full object-cover"
+                                />
+                              ) : (
+                                <>
+                                  <Upload className="w-4 h-4 text-[#64748B]" />
+                                  <span className="text-[9px] text-[#64748B] font-medium mt-0.5">Image</span>
+                                </>
+                              )}
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                onChange={e => {
+                                  const file = e.target.files?.[0];
+                                  if (file) handleSubcategoryImageFile(idx, file);
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                            {sub.image && (
+                              <button
+                                type="button"
+                                onClick={() => handleRemoveSubcategoryImage(idx)}
+                                title="Remove image"
+                                aria-label="Remove sub category image"
+                                className="absolute -top-1.5 -right-1.5 w-5 h-5 rounded-full bg-white border border-red-200 text-red-600 hover:bg-red-50 flex items-center justify-center cursor-pointer shadow-2xs"
+                              >
+                                <X className="w-3 h-3" />
+                              </button>
+                            )}
+                          </div>
+
+                          {/* Sub Category Name */}
+                          <input
+                            type="text"
+                            value={sub.name}
+                            onChange={e => handleSubcategoryNameChange(idx, e.target.value)}
+                            placeholder="Sub category name *"
+                            className="flex-1 min-w-0 h-[40px] px-3 bg-white text-[#1E293B] text-[13.5px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                          />
+
+                          {/* Remove Row */}
+                          <button
+                            type="button"
+                            onClick={() => handleRemoveSubcategory(idx)}
+                            title="Remove sub category"
+                            aria-label="Remove sub category"
+                            className="p-2 rounded-md text-red-600 hover:bg-red-50 cursor-pointer transition-colors shrink-0"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
 
                 <div className="flex items-center gap-2 pt-1">
