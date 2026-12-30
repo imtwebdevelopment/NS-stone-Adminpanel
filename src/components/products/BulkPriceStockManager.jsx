@@ -10,7 +10,7 @@ import {
   Loader2
 } from 'lucide-react';
 import { bulkUpdateAdminProductsPricingStock } from '../../services/adminApi';
-import { getProductStockStatus, getStockStatusClass } from '../../utils/productStock';
+import { getProductStockStatus, getStockStatusClass, getProductEffectiveStock } from '../../utils/productStock';
 
 const PAGE_SIZE = 20;
 
@@ -22,7 +22,8 @@ const buildInitialRow = product => {
     product.discountPrice != null && Number(product.discountPrice) > 0
       ? product.discountPrice
       : '';
-  const stock = product.stock != null ? product.stock : 0;
+  const effectiveStock = getProductEffectiveStock(product);
+  const stock = effectiveStock != null ? effectiveStock : 0;
 
   return {
     regularPrice: regular === '' || regular === null ? '' : String(regular),

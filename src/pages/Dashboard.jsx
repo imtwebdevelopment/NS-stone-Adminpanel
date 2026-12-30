@@ -10,7 +10,7 @@ import {
 import Topbar from '../components/layout/Topbar';
 import { LoadingSpinner } from '../components/common/PageLoader';
 import { fetchAdminCategories, fetchAdminProducts } from '../services/adminApi';
-import { getProductStockStatus } from '../utils/productStock';
+import { getProductStockStatus, getProductEffectiveStock } from '../utils/productStock';
 
 export default function Dashboard() {
   const { toggleMobileMenu } = useOutletContext() || {};
@@ -31,18 +31,18 @@ export default function Dashboard() {
 
   const activeProducts = products.filter(p => p.isActive !== false);
   const recentProducts = products.slice(0, 8);
-  const totalAvailableStock = products.reduce(
-    (total, product) => total + (Number.isSafeInteger(product.stock) && product.stock > 0 ? product.stock : 0),
-    0
-  );
+  const totalAvailableStock = products.reduce((total, product) => {
+    const stock = getProductEffectiveStock(product);
+    return total + (Number.isSafeInteger(stock) && stock > 0 ? stock : 0);
+  }, 0);
   const outOfStockProducts = products.filter(product =>
-    getProductStockStatus(product.stock) === 'Out of Stock'
+    getProductStockStatus(getProductEffectiveStock(product)) === 'Out of Stock'
   ).length;
   const lowStockProducts = products.filter(product =>
-    getProductStockStatus(product.stock) === 'Low Stock'
+    getProductStockStatus(getProductEffectiveStock(product)) === 'Low Stock'
   ).length;
   const criticalStockProducts = products.filter(product =>
-    getProductStockStatus(product.stock) === 'Critical Stock'
+    getProductStockStatus(getProductEffectiveStock(product)) === 'Critical Stock'
   ).length;
 
   return (
@@ -261,7 +261,10 @@ export default function Dashboard() {
                       </td>
 
                       <td className="px-5 py-3.5 text-[14px] text-[#475569]">
-                        {p.stock != null ? `${p.stock} units` : '—'}
+                        {(() => {
+                          const stock = getProductEffectiveStock(p);
+                          return stock != null ? `${stock} units` : '—';
+                        })()}
                       </td>
 
                       <td className="px-5 py-3.5">

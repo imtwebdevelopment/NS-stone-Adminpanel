@@ -27,7 +27,12 @@ import {
   updateAdminProductStock,
   deleteAdminProduct
 } from '../services/adminApi';
-import { getProductStockStatus, getStockStatusClass } from '../utils/productStock';
+import {
+  getProductStockStatus,
+  getStockStatusClass,
+  getProductEffectiveStock,
+  getVariantEffectiveStock
+} from '../utils/productStock';
 import { convertImageToWebP, isImageFile } from '../utils/imageConverter';
 import { generateSeoKeywords, normalizeSeoKeywords } from '../utils/seoKeywords';
 
@@ -301,6 +306,8 @@ export default function ProductManagement() {
     const resolvedCategory = prod.category || categories[0]?.slug || '';
     const resolvedBrand = prod.brandRef?.name || prod.brand || '';
     const regularPrice = prod.originalPrice ?? (prod.price != null && prod.price !== '' ? prod.price : '');
+    const effectiveStock = getProductEffectiveStock(prod);
+    const productStockForVariants = effectiveStock !== null ? effectiveStock : prod.stock;
     const savedDiscountPrice = prod.discountPrice ?? prod.offerPrice;
     const hasDiscount = regularPrice !== '' &&
       Number.isFinite(Number(regularPrice)) &&
@@ -379,7 +386,7 @@ export default function ProductManagement() {
       discountPercentage: discountPct,
       mrp: prod.mrp ?? '',
       deliveryCharge: prod.deliveryCharge ?? 0,
-      stock: prod.stock ?? '',
+      stock: effectiveStock ?? prod.stock ?? '',
       size: prod.size || '',
       weight: prod.weight || '',
       unit: prod.unit || '',
@@ -404,7 +411,16 @@ export default function ProductManagement() {
         }))
         : [],
       variants: Array.isArray(prod.variants) && prod.variants.length > 0
-        ? prod.variants
+        ? prod.variants.map(variant => {
+          const variantStock = getVariantEffectiveStock(variant, {
+            ...prod,
+            stock: productStockForVariants
+          });
+          return {
+            ...variant,
+            stock: variantStock == null ? '' : variantStock
+          };
+        })
         : [],
       seoKeywords: savedSeoKeywords || generateSeoKeywords({
         name: prod.name || '',
@@ -955,7 +971,8 @@ export default function ProductManagement() {
   const startStockEdit = product => {
     const id = String(product._id || product.id || product.sku);
     setEditingStockId(id);
-    setStockDraft(String(product.stock ?? ''));
+    const effectiveStock = getProductEffectiveStock(product);
+    setStockDraft(String(effectiveStock ?? ''));
     setError('');
     setSuccess('');
   };
@@ -1020,7 +1037,7 @@ export default function ProductManagement() {
       (selectedStatus === 'Draft' && p.isActive === false);
 
     const matchStockStatus = selectedStockStatus === 'All' ||
-      getProductStockStatus(p.stock) === selectedStockStatus;
+      getProductStockStatus(getProductEffectiveStock(p)) === selectedStockStatus;
 
     return matchSearch && matchCategory && matchBrand && matchStatus && matchStockStatus;
   });
@@ -1038,15 +1055,15 @@ export default function ProductManagement() {
 
   const activeProductsCount = products.filter(p => p.isActive !== false).length;
   const draftProductsCount = products.length - activeProductsCount;
-  const totalStockUnits = products.reduce(
-    (sum, p) => sum + (Number.isSafeInteger(p.stock) && p.stock > 0 ? p.stock : 0),
-    0
-  );
+  const totalStockUnits = products.reduce((sum, p) => {
+    const stock = getProductEffectiveStock(p);
+    return sum + (Number.isSafeInteger(stock) && stock > 0 ? stock : 0);
+  }, 0);
   const outOfStockCount = products.filter(
-    p => getProductStockStatus(p.stock) === 'Out of Stock'
+    p => getProductStockStatus(getProductEffectiveStock(p)) === 'Out of Stock'
   ).length;
   const lowOrCriticalCount = products.filter(p => {
-    const status = getProductStockStatus(p.stock);
+    const status = getProductStockStatus(getProductEffectiveStock(p));
     return status === 'Out of Stock' || status === 'Critical Stock' || status === 'Low Stock';
   }).length;
 
@@ -1396,7 +1413,10 @@ export default function ProductManagement() {
                         ) : (
                           <div className="space-y-1">
                             <span className="text-[14px] font-medium text-[#1E293B]">
-                              {Number.isSafeInteger(p.stock) ? `${p.stock} units` : 'Not set'}
+                              {(() => {
+                                const effectiveStock = getProductEffectiveStock(p);
+                                return Number.isSafeInteger(effectiveStock) ? `${effectiveStock} units` : 'Not set';
+                              })()}
                             </span>
                             <button
                               type="button"
@@ -1411,7 +1431,7 @@ export default function ProductManagement() {
 
                       <td className="px-5 py-3.5">
                         {(() => {
-                          const stockStatus = getProductStockStatus(p.stock);
+                          const stockStatus = getProductStockStatus(getProductEffectiveStock(p));
                           return (
                             <span className={`inline-flex items-center px-2.5 py-0.5 rounded border text-[12px] font-medium ${getStockStatusClass(stockStatus)}`}>
                               {stockStatus}
@@ -2460,6 +2480,7 @@ export default function ProductManagement() {
                                     step="0.01"
                                     value={v.price ?? ''}
                                     onChange={e => updateCombinationRow(i, 'price', e.target.value)}
+                                    placeholder="Uses product price"
                                     className="w-24 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#16A34A]"
                                   />
                                 </td>
