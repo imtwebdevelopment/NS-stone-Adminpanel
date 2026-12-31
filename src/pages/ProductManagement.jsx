@@ -38,6 +38,29 @@ import { convertImageToWebP, isImageFile } from '../utils/imageConverter';
 import { generateSeoKeywords, normalizeSeoKeywords } from '../utils/seoKeywords';
 import { matchesProductSearch } from '../utils/productSearch';
 
+const normalizeBestPriceTiersForCompare = tiers => (Array.isArray(tiers) ? tiers : [])
+  .map(tier => ({
+    units: Number(tier?.units ?? tier?.minQty ?? tier?.minQuantity),
+    price: Number(tier?.price ?? tier?.bestPrice ?? tier?.unitPrice)
+  }))
+  .filter(tier => Number.isSafeInteger(tier.units) && tier.units > 0 && Number.isFinite(tier.price) && tier.price > 0)
+  .sort((a, b) => a.units - b.units);
+
+const buildFormBestPriceTiers = product => {
+  const savedTiers = normalizeBestPriceTiersForCompare(product?.bestPriceTiers);
+  if (savedTiers.length > 0) {
+    return savedTiers.map(tier => ({ units: String(tier.units), price: String(tier.price) }));
+  }
+  const legacyPrice = Number(product?.bestPrice);
+  if (product?.bestPrice != null && product.bestPrice !== '' && Number.isFinite(legacyPrice) && legacyPrice > 0) {
+    return [{
+      units: product.bestPriceUnits != null ? String(product.bestPriceUnits) : '',
+      price: String(product.bestPrice)
+    }];
+  }
+  return [{ units: '', price: '' }];
+};
+
 const verifyPersistedProduct = (product, expected) => {
   const savedDiscountPrice = product.discountPrice == null || Number(product.discountPrice) <= 0
     ? null
@@ -51,6 +74,8 @@ const verifyPersistedProduct = (product, expected) => {
   const savedBestPriceUnits = product.bestPriceUnits == null || product.bestPriceUnits === ''
     ? null
     : Number(product.bestPriceUnits);
+  const savedBestPriceTiers = normalizeBestPriceTiersForCompare(product.bestPriceTiers);
+  const expectedBestPriceTiers = normalizeBestPriceTiersForCompare(expected.bestPriceTiers);
   const savedStock = product.stock == null ? null : Number(product.stock);
 
   if (
@@ -60,11 +85,12 @@ const verifyPersistedProduct = (product, expected) => {
     savedDiscountPercentage !== expected.discountPercentage ||
     savedBestPrice !== (expected.bestPrice ?? null) ||
     savedBestPriceUnits !== (expected.bestPriceUnits ?? null) ||
+    JSON.stringify(savedBestPriceTiers) !== JSON.stringify(expectedBestPriceTiers) ||
     (expected.stock !== undefined && savedStock !== expected.stock) ||
     product.shortDescription !== expected.shortDescription ||
     product.description !== expected.description
   ) {
-    throw new Error('The server did not return the saved product price, stock and descriptions. Verify the product API response before proceeding.');
+    throw new Error('The server did not return the saved product price, best price options, stock and descriptions. Verify the product API response before proceeding.');
   }
 };
 
@@ -145,8 +171,7 @@ export default function ProductManagement() {
     price: '',
     discountPrice: '',
     discountPercentage: '',
-    bestPrice: '',
-    bestPriceUnits: '',
+    bestPriceTiers: [{ units: '', price: '' }],
     mrp: '',
     deliveryCharge: '0',
     stock: '50',
@@ -292,7 +317,8 @@ export default function ProductManagement() {
     setFormData({
       ...initialFormState,
       category: categories[0]?.slug || categories[0]?.name || '',
-      subcategory: ''
+      subcategory: '',
+      bestPriceTiers: [{ units: '', price: '' }]
     });
     setImagePreview('');
     setAdditionalPreviews([]);
@@ -399,8 +425,7 @@ export default function ProductManagement() {
       price: regularPrice,
       discountPrice: discountPrice,
       discountPercentage: discountPct,
-      bestPrice: prod.bestPrice != null && Number(prod.bestPrice) > 0 ? prod.bestPrice : '',
-      bestPriceUnits: prod.bestPriceUnits != null && Number(prod.bestPriceUnits) > 0 ? prod.bestPriceUnits : '',
+      bestPriceTiers: buildFormBestPriceTiers(prod),
       mrp: prod.mrp ?? '',
       deliveryCharge: prod.deliveryCharge ?? 0,
       stock: effectiveStock ?? prod.stock ?? '',
@@ -799,6 +824,31 @@ export default function ProductManagement() {
     }));
   };
 
+  const addBestPriceTier = () => {
+    setFormData(prev => ({
+      ...prev,
+      bestPriceTiers: [...(prev.bestPriceTiers || []), { units: '', price: '' }]
+    }));
+  };
+
+  const updateBestPriceTier = (idx, field, value) => {
+    setFormData(prev => {
+      const updated = [...(prev.bestPriceTiers || [])];
+      updated[idx] = { ...(updated[idx] || {}), [field]: value };
+      return { ...prev, bestPriceTiers: updated };
+    });
+  };
+
+  const removeBestPriceTier = idx => {
+    setFormData(prev => {
+      const remaining = (prev.bestPriceTiers || []).filter((_, i) => i !== idx);
+      return {
+        ...prev,
+        bestPriceTiers: remaining.length > 0 ? remaining : [{ units: '', price: '' }]
+      };
+    });
+  };
+
   const handleSubmit = async e => {
     e.preventDefault();
     setSubmitting(true);
@@ -843,27 +893,6 @@ export default function ProductManagement() {
           return;
         }
       }
-      const enteredBestPrice = formData.bestPrice === '' || formData.bestPrice === null || formData.bestPrice === undefined
-        ? null
-        : Number(formData.bestPrice);
-      const enteredBestPriceUnits = formData.bestPriceUnits === '' || formData.bestPriceUnits === null || formData.bestPriceUnits === undefined
-        ? null
-        : Number(formData.bestPriceUnits);
-      if (enteredBestPrice !== null && (!Number.isFinite(enteredBestPrice) || enteredBestPrice <= 0)) {
-        setError('Best Price must be a positive number.');
-        setSubmitting(false);
-        return;
-      }
-      if (enteredBestPriceUnits !== null && (!Number.isSafeInteger(enteredBestPriceUnits) || enteredBestPriceUnits <= 0)) {
-        setError('Units must be a positive whole number.');
-        setSubmitting(false);
-        return;
-      }
-      if (enteredBestPrice === null && enteredBestPriceUnits !== null) {
-        setError('Enter a Best Price before setting Units.');
-        setSubmitting(false);
-        return;
-      }
       const hasEnteredDiscount = formData.discountPrice !== '' &&
         formData.discountPrice !== null &&
         formData.discountPrice !== undefined &&
@@ -873,11 +902,53 @@ export default function ProductManagement() {
       const enteredSellingPrice = hasEnteredDiscount
         ? Number(formData.discountPrice)
         : Number(formData.price);
-      if (enteredBestPrice !== null && enteredBestPrice > enteredSellingPrice) {
-        setError('Best Price cannot be greater than the selling price.');
-        setSubmitting(false);
-        return;
+      const normalizedBestPriceTiers = [];
+      const seenBestPriceUnits = new Set();
+      for (let i = 0; i < (formData.bestPriceTiers || []).length; i++) {
+        const tier = formData.bestPriceTiers[i] || {};
+        const unitsEmpty = tier.units === '' || tier.units === null || tier.units === undefined;
+        const priceEmpty = tier.price === '' || tier.price === null || tier.price === undefined;
+        if (unitsEmpty && priceEmpty) continue;
+        if (unitsEmpty || priceEmpty) {
+          setError(`Best Price option ${i + 1}: enter both Units and Best Price.`);
+          setSubmitting(false);
+          return;
+        }
+        const units = Number(tier.units);
+        const price = Number(tier.price);
+        if (!Number.isSafeInteger(units) || units <= 0) {
+          setError(`Best Price option ${i + 1}: Units must be a positive whole number.`);
+          setSubmitting(false);
+          return;
+        }
+        if (!Number.isFinite(price) || price <= 0) {
+          setError(`Best Price option ${i + 1}: Best Price must be a positive number.`);
+          setSubmitting(false);
+          return;
+        }
+        if (price > enteredSellingPrice) {
+          setError(`Best Price option ${i + 1}: Best Price cannot be greater than the selling price.`);
+          setSubmitting(false);
+          return;
+        }
+        if (seenBestPriceUnits.has(units)) {
+          setError(`Best Price option ${i + 1}: Units ${units} is already used. Each option must have a unique Units quantity.`);
+          setSubmitting(false);
+          return;
+        }
+        seenBestPriceUnits.add(units);
+        normalizedBestPriceTiers.push({ units, price });
       }
+      normalizedBestPriceTiers.sort((a, b) => a.units - b.units);
+      const bestPriceTier = normalizedBestPriceTiers.length > 0
+        ? normalizedBestPriceTiers.reduce((best, current) =>
+            current.price < best.price || (current.price === best.price && current.units < best.units)
+              ? current
+              : best
+          )
+        : null;
+      const enteredBestPrice = bestPriceTier ? bestPriceTier.price : null;
+      const enteredBestPriceUnits = bestPriceTier ? bestPriceTier.units : null;
       const enteredStock = formData.stock === '' ? undefined : Number(formData.stock);
       if (enteredStock !== undefined && (!Number.isSafeInteger(enteredStock) || enteredStock < 0)) {
         setError('Stock must be a non-negative whole number.');
@@ -920,8 +991,9 @@ export default function ProductManagement() {
           ? null
           : Number(formData.discountPrice),
         discountPercentage,
+        bestPriceTiers: normalizedBestPriceTiers,
         bestPrice: enteredBestPrice,
-        bestPriceUnits: enteredBestPrice === null ? null : enteredBestPriceUnits,
+        bestPriceUnits: enteredBestPriceUnits,
         shortDescription: formData.shortDescription?.trim() || '',
         description: formData.description?.trim() || formData.productOverview?.trim() || '',
         productOverview: formData.productOverview?.trim() || formData.description?.trim() || '',
@@ -1922,41 +1994,72 @@ export default function ProductManagement() {
                     />
                   </div>
 
-                  {/* Best Price & Units (shown on user website) */}
-                  <div>
-                    <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
-                      Best Price (₹)
-                    </label>
-                    <input
-                      type="number"
-                      min="0"
-                      step="0.01"
-                      value={formData.bestPrice}
-                      onChange={e => setFormData({ ...formData, bestPrice: e.target.value })}
-                      placeholder="e.g. 180"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
-                    />
-                    <p className="mt-1 text-[11px] text-[#64748B]">
-                      Optional. Displays the yellow &ldquo;Best price&rdquo; button on the product card &amp; detail page.
-                    </p>
-                  </div>
-
-                  <div>
-                    <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
-                      Units
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={formData.bestPriceUnits}
-                      onChange={e => setFormData({ ...formData, bestPriceUnits: e.target.value })}
-                      placeholder="e.g. 10"
-                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
-                    />
-                    <p className="mt-1 text-[11px] text-[#64748B]">
-                      Optional minimum units shown inside the Best price popup (e.g. Order 10+ units).
-                    </p>
+                  {/* Best Price & Units options (shown on user website) */}
+                  <div className="md:col-span-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-3">
+                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                      <div>
+                        <label className="block text-[13.5px] font-semibold text-[#1E293B]">
+                          Best Price Options (Units &amp; Best Price)
+                        </label>
+                        <p className="mt-0.5 text-[11.5px] text-[#64748B]">
+                          Optional. Add multiple unit quantities with their best price. The lowest price is shown on the yellow &ldquo;Best price&rdquo; button, and all options appear in the Best price popup.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={addBestPriceTier}
+                        className="inline-flex items-center gap-1.5 h-[36px] px-3 rounded-md border border-[#16A34A] bg-white text-[#15803D] text-[12.5px] font-semibold hover:bg-[#F0FDF4] cursor-pointer shrink-0"
+                      >
+                        <Plus className="w-4 h-4" />
+                        Add Option
+                      </button>
+                    </div>
+                    <div className="space-y-2.5">
+                      {(formData.bestPriceTiers || []).map((tier, idx) => (
+                        <div
+                          key={idx}
+                          className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-3 items-end bg-white rounded-md border border-[#E2E8F0] p-3"
+                        >
+                          <div>
+                            <label className="block text-[12px] font-medium text-[#475569] mb-1">
+                              Units
+                            </label>
+                            <input
+                              type="number"
+                              min="1"
+                              step="1"
+                              value={tier.units}
+                              onChange={e => updateBestPriceTier(idx, 'units', e.target.value)}
+                              placeholder="e.g. 10"
+                              className="w-full h-[40px] px-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                            />
+                          </div>
+                          <div>
+                            <label className="block text-[12px] font-medium text-[#475569] mb-1">
+                              Best Price (₹)
+                            </label>
+                            <input
+                              type="number"
+                              min="0"
+                              step="0.01"
+                              value={tier.price}
+                              onChange={e => updateBestPriceTier(idx, 'price', e.target.value)}
+                              placeholder="e.g. 180"
+                              className="w-full h-[40px] px-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => removeBestPriceTier(idx)}
+                            title="Remove option"
+                            aria-label={`Remove Best Price option ${idx + 1}`}
+                            className="h-[40px] w-[40px] inline-flex items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:text-red-600 hover:border-red-200 hover:bg-red-50 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                      ))}
+                    </div>
                   </div>
 
                   {/* Stock */}
