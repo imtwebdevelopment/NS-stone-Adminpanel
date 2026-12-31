@@ -45,6 +45,12 @@ const verifyPersistedProduct = (product, expected) => {
   const savedDiscountPercentage = product.discountPercentage == null
     ? null
     : Number(product.discountPercentage);
+  const savedBestPrice = product.bestPrice == null || product.bestPrice === ''
+    ? null
+    : Number(product.bestPrice);
+  const savedBestPriceUnits = product.bestPriceUnits == null || product.bestPriceUnits === ''
+    ? null
+    : Number(product.bestPriceUnits);
   const savedStock = product.stock == null ? null : Number(product.stock);
 
   if (
@@ -52,6 +58,8 @@ const verifyPersistedProduct = (product, expected) => {
     Number(product.price) !== Number(expected.price) ||
     savedDiscountPrice !== expected.discountPrice ||
     savedDiscountPercentage !== expected.discountPercentage ||
+    savedBestPrice !== (expected.bestPrice ?? null) ||
+    savedBestPriceUnits !== (expected.bestPriceUnits ?? null) ||
     (expected.stock !== undefined && savedStock !== expected.stock) ||
     product.shortDescription !== expected.shortDescription ||
     product.description !== expected.description
@@ -137,6 +145,8 @@ export default function ProductManagement() {
     price: '',
     discountPrice: '',
     discountPercentage: '',
+    bestPrice: '',
+    bestPriceUnits: '',
     mrp: '',
     deliveryCharge: '0',
     stock: '50',
@@ -389,6 +399,8 @@ export default function ProductManagement() {
       price: regularPrice,
       discountPrice: discountPrice,
       discountPercentage: discountPct,
+      bestPrice: prod.bestPrice != null && Number(prod.bestPrice) > 0 ? prod.bestPrice : '',
+      bestPriceUnits: prod.bestPriceUnits != null && Number(prod.bestPriceUnits) > 0 ? prod.bestPriceUnits : '',
       mrp: prod.mrp ?? '',
       deliveryCharge: prod.deliveryCharge ?? 0,
       stock: effectiveStock ?? prod.stock ?? '',
@@ -831,6 +843,41 @@ export default function ProductManagement() {
           return;
         }
       }
+      const enteredBestPrice = formData.bestPrice === '' || formData.bestPrice === null || formData.bestPrice === undefined
+        ? null
+        : Number(formData.bestPrice);
+      const enteredBestPriceUnits = formData.bestPriceUnits === '' || formData.bestPriceUnits === null || formData.bestPriceUnits === undefined
+        ? null
+        : Number(formData.bestPriceUnits);
+      if (enteredBestPrice !== null && (!Number.isFinite(enteredBestPrice) || enteredBestPrice <= 0)) {
+        setError('Best Price must be a positive number.');
+        setSubmitting(false);
+        return;
+      }
+      if (enteredBestPriceUnits !== null && (!Number.isSafeInteger(enteredBestPriceUnits) || enteredBestPriceUnits <= 0)) {
+        setError('Units must be a positive whole number.');
+        setSubmitting(false);
+        return;
+      }
+      if (enteredBestPrice === null && enteredBestPriceUnits !== null) {
+        setError('Enter a Best Price before setting Units.');
+        setSubmitting(false);
+        return;
+      }
+      const hasEnteredDiscount = formData.discountPrice !== '' &&
+        formData.discountPrice !== null &&
+        formData.discountPrice !== undefined &&
+        Number.isFinite(Number(formData.discountPrice)) &&
+        Number(formData.discountPrice) > 0 &&
+        Number(formData.discountPrice) < Number(formData.price);
+      const enteredSellingPrice = hasEnteredDiscount
+        ? Number(formData.discountPrice)
+        : Number(formData.price);
+      if (enteredBestPrice !== null && enteredBestPrice > enteredSellingPrice) {
+        setError('Best Price cannot be greater than the selling price.');
+        setSubmitting(false);
+        return;
+      }
       const enteredStock = formData.stock === '' ? undefined : Number(formData.stock);
       if (enteredStock !== undefined && (!Number.isSafeInteger(enteredStock) || enteredStock < 0)) {
         setError('Stock must be a non-negative whole number.');
@@ -873,6 +920,8 @@ export default function ProductManagement() {
           ? null
           : Number(formData.discountPrice),
         discountPercentage,
+        bestPrice: enteredBestPrice,
+        bestPriceUnits: enteredBestPrice === null ? null : enteredBestPriceUnits,
         shortDescription: formData.shortDescription?.trim() || '',
         description: formData.description?.trim() || formData.productOverview?.trim() || '',
         productOverview: formData.productOverview?.trim() || formData.description?.trim() || '',
@@ -1871,6 +1920,43 @@ export default function ProductManagement() {
                       placeholder="Auto-calculated (e.g. 20%)"
                       className="w-full h-[42px] px-3.5 bg-slate-50 text-[#64748B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md cursor-not-allowed select-none"
                     />
+                  </div>
+
+                  {/* Best Price & Units (shown on user website) */}
+                  <div>
+                    <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
+                      Best Price (₹)
+                    </label>
+                    <input
+                      type="number"
+                      min="0"
+                      step="0.01"
+                      value={formData.bestPrice}
+                      onChange={e => setFormData({ ...formData, bestPrice: e.target.value })}
+                      placeholder="e.g. 180"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                    />
+                    <p className="mt-1 text-[11px] text-[#64748B]">
+                      Optional. Displays the yellow &ldquo;Best price&rdquo; button on the product card &amp; detail page.
+                    </p>
+                  </div>
+
+                  <div>
+                    <label className="block text-[13.5px] font-semibold text-[#1E293B] mb-1.5">
+                      Units
+                    </label>
+                    <input
+                      type="number"
+                      min="1"
+                      step="1"
+                      value={formData.bestPriceUnits}
+                      onChange={e => setFormData({ ...formData, bestPriceUnits: e.target.value })}
+                      placeholder="e.g. 10"
+                      className="w-full h-[42px] px-3.5 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                    />
+                    <p className="mt-1 text-[11px] text-[#64748B]">
+                      Optional minimum units shown inside the Best price popup (e.g. Order 10+ units).
+                    </p>
                   </div>
 
                   {/* Stock */}
