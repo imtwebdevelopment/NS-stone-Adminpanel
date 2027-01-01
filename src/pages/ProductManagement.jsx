@@ -76,6 +76,14 @@ const verifyPersistedProduct = (product, expected) => {
     : Number(product.bestPriceUnits);
   const savedBestPriceTiers = normalizeBestPriceTiersForCompare(product.bestPriceTiers);
   const expectedBestPriceTiers = normalizeBestPriceTiersForCompare(expected.bestPriceTiers);
+  const savedFreeDeliveryEnabled = product.freeDeliveryEnabled === true;
+  const expectedFreeDeliveryEnabled = expected.freeDeliveryEnabled === true;
+  const savedFreeDeliveryMinOrder = product.freeDeliveryMinOrder == null || product.freeDeliveryMinOrder === ''
+    ? null
+    : Number(product.freeDeliveryMinOrder);
+  const expectedFreeDeliveryMinOrder = expected.freeDeliveryMinOrder == null || expected.freeDeliveryMinOrder === ''
+    ? null
+    : Number(expected.freeDeliveryMinOrder);
   const savedStock = product.stock == null ? null : Number(product.stock);
 
   if (
@@ -86,11 +94,13 @@ const verifyPersistedProduct = (product, expected) => {
     savedBestPrice !== (expected.bestPrice ?? null) ||
     savedBestPriceUnits !== (expected.bestPriceUnits ?? null) ||
     JSON.stringify(savedBestPriceTiers) !== JSON.stringify(expectedBestPriceTiers) ||
+    savedFreeDeliveryEnabled !== expectedFreeDeliveryEnabled ||
+    savedFreeDeliveryMinOrder !== expectedFreeDeliveryMinOrder ||
     (expected.stock !== undefined && savedStock !== expected.stock) ||
     product.shortDescription !== expected.shortDescription ||
     product.description !== expected.description
   ) {
-    throw new Error('The server did not return the saved product price, best price options, stock and descriptions. Verify the product API response before proceeding.');
+    throw new Error('The server did not return the saved product price, best price options, free delivery settings, stock and descriptions. Verify the product API response before proceeding.');
   }
 };
 
@@ -174,6 +184,8 @@ export default function ProductManagement() {
     bestPriceTiers: [{ units: '', price: '' }],
     mrp: '',
     deliveryCharge: '0',
+    freeDeliveryEnabled: false,
+    freeDeliveryMinOrder: '',
     stock: '50',
     size: '',
     weight: '',
@@ -428,6 +440,8 @@ export default function ProductManagement() {
       bestPriceTiers: buildFormBestPriceTiers(prod),
       mrp: prod.mrp ?? '',
       deliveryCharge: prod.deliveryCharge ?? 0,
+      freeDeliveryEnabled: prod.freeDeliveryEnabled === true,
+      freeDeliveryMinOrder: prod.freeDeliveryMinOrder != null ? String(prod.freeDeliveryMinOrder) : '',
       stock: effectiveStock ?? prod.stock ?? '',
       size: prod.size || '',
       weight: prod.weight || '',
@@ -949,6 +963,26 @@ export default function ProductManagement() {
         : null;
       const enteredBestPrice = bestPriceTier ? bestPriceTier.price : null;
       const enteredBestPriceUnits = bestPriceTier ? bestPriceTier.units : null;
+      let freeDeliveryMinOrder = null;
+      if (formData.freeDeliveryEnabled) {
+        const rawFreeDeliveryMinOrder = formData.freeDeliveryMinOrder;
+        if (
+          rawFreeDeliveryMinOrder === '' ||
+          rawFreeDeliveryMinOrder === null ||
+          rawFreeDeliveryMinOrder === undefined
+        ) {
+          setError('Enter the free delivery threshold price when free delivery is enabled.');
+          setSubmitting(false);
+          return;
+        }
+        const parsedFreeDeliveryMinOrder = Number(rawFreeDeliveryMinOrder);
+        if (!Number.isFinite(parsedFreeDeliveryMinOrder) || parsedFreeDeliveryMinOrder < 0) {
+          setError('Free delivery threshold price must be a non-negative number.');
+          setSubmitting(false);
+          return;
+        }
+        freeDeliveryMinOrder = parsedFreeDeliveryMinOrder;
+      }
       const enteredStock = formData.stock === '' ? undefined : Number(formData.stock);
       if (enteredStock !== undefined && (!Number.isSafeInteger(enteredStock) || enteredStock < 0)) {
         setError('Stock must be a non-negative whole number.');
@@ -1018,6 +1052,8 @@ export default function ProductManagement() {
         deliveryCharge: formData.deliveryCharge === '' || formData.deliveryCharge === null || formData.deliveryCharge === undefined
           ? 0
           : Math.max(0, Number(formData.deliveryCharge) || 0),
+        freeDeliveryEnabled: Boolean(formData.freeDeliveryEnabled),
+        freeDeliveryMinOrder,
         stock: enteredStock,
         attributes: (formData.attributes || [])
           .map((attr, idx) => ({
@@ -1605,9 +1641,9 @@ export default function ProductManagement() {
                               : '—'}
                           </div>
                           <div className="text-[11.5px] text-[#64748B]">
-                            Delivery: {Number(p.deliveryCharge) > 0
-                              ? `₹${Number(p.deliveryCharge).toLocaleString('en-IN')}`
-                              : 'Free'}
+                            {p.freeDeliveryEnabled === true
+                              ? `Free delivery: ${p.freeDeliveryMinOrder != null ? `₹${Number(p.freeDeliveryMinOrder).toLocaleString('en-IN')}+` : 'enabled'}`
+                              : 'Free delivery: Disabled'}
                           </div>
                           {p.variants?.length > 1 && (
                             <span className="text-[12px] text-[#64748B] block mt-0.5">{p.variants.length} options</span>
@@ -2059,6 +2095,55 @@ export default function ProductManagement() {
                           </button>
                         </div>
                       ))}
+                    </div>
+                  </div>
+
+                  {/* Product-wise Free Delivery Settings */}
+                  <div className="md:col-span-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-3">
+                    <div className="flex items-start justify-between gap-3 flex-wrap">
+                      <div>
+                        <label className="block text-[13.5px] font-semibold text-[#1E293B]">
+                          Free Delivery for this Product
+                        </label>
+                        <p className="mt-0.5 text-[11.5px] text-[#64748B]">
+                          Enable free delivery only for this product and set the product value threshold. Products with free delivery disabled never qualify for free delivery.
+                        </p>
+                      </div>
+                      <label className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#1E293B] cursor-pointer shrink-0">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(formData.freeDeliveryEnabled)}
+                          onChange={e => setFormData(prev => ({
+                            ...prev,
+                            freeDeliveryEnabled: e.target.checked
+                          }))}
+                          className="rounded text-[#16A34A] focus:ring-0 w-4 h-4"
+                        />
+                        <span>{formData.freeDeliveryEnabled ? 'Enabled' : 'Disabled'}</span>
+                      </label>
+                    </div>
+                    <div className="max-w-sm">
+                      <label className="block text-[12px] font-medium text-[#475569] mb-1">
+                        Free Delivery Threshold Price (₹)
+                      </label>
+                      <input
+                        type="number"
+                        min="0"
+                        step="0.01"
+                        disabled={!formData.freeDeliveryEnabled}
+                        value={formData.freeDeliveryMinOrder}
+                        onChange={e => setFormData(prev => ({
+                          ...prev,
+                          freeDeliveryMinOrder: e.target.value
+                        }))}
+                        placeholder="e.g. 1999"
+                        className="w-full h-[40px] px-3 bg-white text-[#1E293B] text-[14px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A] disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed"
+                      />
+                      <p className="mt-1 text-[11.5px] text-[#64748B]">
+                        {formData.freeDeliveryEnabled
+                          ? 'Free delivery applies when this product meets or exceeds this value and all cart items are eligible.'
+                          : 'Enable the toggle to configure a free delivery threshold for this product.'}
+                      </p>
                     </div>
                   </div>
 

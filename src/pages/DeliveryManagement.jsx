@@ -276,7 +276,7 @@ export default function DeliveryManagement() {
             <span>Delivery &amp; Pincode Management</span>
           </h1>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Configure global delivery defaults, delivery zones, pincode-level charges, and free-delivery thresholds.
+            Configure global delivery defaults, delivery zones, and pincode-level charges. Free delivery is configured per product in Product Management.
           </p>
         </div>
       </div>
@@ -322,16 +322,17 @@ export default function DeliveryManagement() {
 
           <div>
             <label className="block text-xs font-semibold text-slate-700 mb-1">
-              Free Delivery Min Subtotal (₹) <span className="font-normal text-slate-400">(Optional)</span>
+              Free Delivery Min Subtotal <span className="font-normal text-slate-400">(Not Used)</span>
             </label>
             <input
               type="number"
               min="0"
-              placeholder="Optional (blank or 0 = disabled)"
+              disabled
+              placeholder="Configure free delivery per product"
               value={settingsForm.freeDeliveryMinOrder}
-              onChange={e => setSettingsForm(prev => ({ ...prev, freeDeliveryMinOrder: e.target.value }))}
-              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+              className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-slate-50 text-slate-400 cursor-not-allowed"
             />
+            <p className="mt-1 text-[11px] text-slate-500">Free delivery is now configured per product in Product Management.</p>
           </div>
 
           <div>
@@ -406,15 +407,15 @@ export default function DeliveryManagement() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-slate-700 mb-1">
-                  Free Delivery Min (₹) <span className="font-normal text-slate-400">(Optional)</span>
+                  Free Delivery Min <span className="font-normal text-slate-400">(Not Used)</span>
                 </label>
                 <input
                   type="number"
                   min="0"
-                  placeholder="Optional (blank = inherit, 0 = disable)"
+                  disabled
+                  placeholder="Configure per product"
                   value={zoneForm.freeDeliveryMinOrder}
-                  onChange={e => setZoneForm(prev => ({ ...prev, freeDeliveryMinOrder: e.target.value }))}
-                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:border-slate-900"
+                  className="w-full h-10 px-3 rounded-lg border border-slate-300 text-sm bg-slate-50 text-slate-400 cursor-not-allowed"
                 />
               </div>
             </div>
@@ -639,15 +640,15 @@ export default function DeliveryManagement() {
             </div>
             <div>
               <label className="block text-xs font-semibold text-slate-700 mb-1">
-                Free Delivery Min (₹) <span className="font-normal text-slate-400">(Optional)</span>
+                Free Delivery Min <span className="font-normal text-slate-400">(Not Used)</span>
               </label>
               <input
                 type="number"
                 min="0"
-                placeholder="Optional (blank = inherit, 0 = disable)"
+                disabled
+                placeholder="Configure per product"
                 value={pincodeForm.freeDeliveryMinOrder}
-                onChange={e => setPincodeForm(prev => ({ ...prev, freeDeliveryMinOrder: e.target.value }))}
-                className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-white text-sm"
+                className="w-full h-9 px-3 rounded-lg border border-slate-300 bg-slate-50 text-slate-400 cursor-not-allowed"
               />
             </div>
             <div>
