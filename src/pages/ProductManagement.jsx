@@ -2158,10 +2158,10 @@ export default function ProductManagement() {
                     <div className="flex items-start justify-between gap-3 flex-wrap">
                       <div>
                         <label className="block text-[13.5px] font-semibold text-[#1E293B]">
-                          Best Price Options (Units &amp; Best Price)
+                          Default Best Price Options (Units &amp; Best Price)
                         </label>
                         <p className="mt-0.5 text-[11.5px] text-[#64748B]">
-                          Optional. Add multiple unit quantities with their best price. The lowest price is shown on the yellow &ldquo;Best price&rdquo; button, and all options appear in the Best price popup.
+                          Optional fallback for sizes/options that do not have their own Best Price. To set a different Best Price for each size or combination, use the <strong>Best Price</strong> column in the Product Variants &amp; Packaging table below. Combinations with their own options override these defaults.
                         </p>
                       </div>
                       <button
@@ -2229,7 +2229,7 @@ export default function ProductManagement() {
                           Free Delivery for this Product
                         </label>
                         <p className="mt-0.5 text-[11.5px] text-[#64748B]">
-                          Enable free delivery only for this product and set the product value threshold. Products with free delivery disabled never qualify for free delivery.
+                          Enable free delivery for this product and set its product value threshold. Once this product qualifies, free delivery is applied to the entire cart, including other products without free delivery.
                         </p>
                       </div>
                       <label className="inline-flex items-center gap-2 text-[13px] font-semibold text-[#1E293B] cursor-pointer shrink-0">
@@ -2264,7 +2264,7 @@ export default function ProductManagement() {
                       />
                       <p className="mt-1 text-[11.5px] text-[#64748B]">
                         {formData.freeDeliveryEnabled
-                          ? 'Free delivery applies when this product meets or exceeds this value and all cart items are eligible.'
+                          ? 'Free delivery applies to the entire cart when this product meets or exceeds this value, even if other cart products do not offer free delivery.'
                           : 'Enable the toggle to configure a free delivery threshold for this product.'}
                       </p>
                     </div>
@@ -2938,7 +2938,7 @@ export default function ProductManagement() {
                             )}
                             <th className="px-3 py-2 whitespace-nowrap">Selling Price (₹)</th>
                             <th className="px-3 py-2 whitespace-nowrap">Original Price (₹)</th>
-                            <th className="px-3 py-2 whitespace-nowrap">Best Price</th>
+                            <th className="px-3 py-2 whitespace-nowrap">Best Price (per size / option)</th>
                             <th className="px-3 py-2 whitespace-nowrap">Discount %</th>
                             <th className="px-3 py-2 whitespace-nowrap">Stock</th>
                             <th className="px-3 py-2 whitespace-nowrap">SKU</th>
@@ -2954,11 +2954,17 @@ export default function ProductManagement() {
                             const variantTierRows = Array.isArray(v.bestPriceTiers) && v.bestPriceTiers.length > 0
                               ? v.bestPriceTiers
                               : [{ units: '', price: '' }];
-                            const activeVariantTierCount = variantTierRows.filter(tier => {
+                            const activeVariantTiers = variantTierRows.filter(tier => {
                               const unitsEmpty = tier?.units === '' || tier?.units === null || tier?.units === undefined;
                               const priceEmpty = tier?.price === '' || tier?.price === null || tier?.price === undefined;
                               return !(unitsEmpty && priceEmpty);
-                            }).length;
+                            });
+                            const activeVariantTierCount = activeVariantTiers.length;
+                            const variantBestPriceDisplay = activeVariantTierCount > 0
+                              ? Math.min(...activeVariantTiers
+                                  .map(tier => Number(tier?.price))
+                                  .filter(price => Number.isFinite(price) && price > 0))
+                              : null;
                             const isVariantBestPriceOpen = expandedVariantIndex === i;
                             const productBestPriceTierCount = (formData.bestPriceTiers || []).filter(tier => {
                               const unitsEmpty = tier?.units === '' || tier?.units === null || tier?.units === undefined;
@@ -3033,7 +3039,11 @@ export default function ProductManagement() {
                                         : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#16A34A] hover:text-[#15803D]'
                                     }`}
                                   >
-                                    <span>{activeVariantTierCount > 0 ? `${activeVariantTierCount} Option${activeVariantTierCount > 1 ? 's' : ''}` : 'Set'}</span>
+                                    <span>
+                                      {activeVariantTierCount > 0
+                                        ? `${Number.isFinite(variantBestPriceDisplay) ? `₹${variantBestPriceDisplay.toLocaleString('en-IN')} · ` : ''}${activeVariantTierCount} Option${activeVariantTierCount > 1 ? 's' : ''}`
+                                        : 'Set Best Price'}
+                                    </span>
                                     <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isVariantBestPriceOpen ? 'rotate-180' : ''}`} />
                                   </button>
                                 </td>
@@ -3144,10 +3154,10 @@ export default function ProductManagement() {
                                       <div className="flex flex-wrap items-start justify-between gap-2">
                                         <div>
                                           <p className="text-[12.5px] font-semibold text-[#1E293B]">
-                                            Best Price Options for &ldquo;{v.name || `Combination ${i + 1}`}&rdquo;
+                                            Best Price for Size / Option &ldquo;{v.name || `Combination ${i + 1}`}&rdquo;
                                           </p>
                                           <p className="mt-0.5 text-[11.5px] text-[#64748B]">
-                                            Set units and the best per-unit price for this attribute combination. Leave all rows empty to inherit the product-level Best Price Options{productBestPriceTierCount > 0 ? ` (${productBestPriceTierCount} configured)` : ''}.
+                                            Set units and the best per-unit price for this specific size/attribute combination. Leave all rows empty to use the Default Best Price Options{productBestPriceTierCount > 0 ? ` (${productBestPriceTierCount} configured)` : ''}.
                                           </p>
                                         </div>
                                         <div className="flex items-center gap-2 shrink-0">
@@ -3157,7 +3167,7 @@ export default function ProductManagement() {
                                               onClick={() => clearVariantBestPriceTiers(i)}
                                               className="h-[34px] px-3 rounded-md border border-[#E2E8F0] bg-white text-[12px] font-semibold text-[#475569] hover:border-red-300 hover:text-red-600 cursor-pointer"
                                             >
-                                              Use Product Options
+                                              Use Default Best Price
                                             </button>
                                           )}
                                           <button
@@ -3217,7 +3227,7 @@ export default function ProductManagement() {
                                         ))}
                                       </div>
                                       <p className="text-[11px] text-[#64748B]">
-                                        The lowest configured combination price is shown as the Best Price, and this combination&apos;s own options are used in the cart and checkout. The price cannot exceed this combination&apos;s selling price{(!v.price && formData.price) ? ` (or the product selling price of ₹${Number(formData.price).toLocaleString('en-IN')} when no combination price is entered)` : ''}.
+                                        The lowest configured price for this size/option is shown as its Best Price on the website, and its own options are used in the cart and checkout. This price cannot exceed this size/option&apos;s selling price{(!v.price && formData.price) ? ` (or the product selling price of ₹${Number(formData.price).toLocaleString('en-IN')} when no combination price is entered)` : ''}.
                                       </p>
                                     </div>
                                   </td>
