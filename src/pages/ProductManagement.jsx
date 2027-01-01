@@ -102,6 +102,24 @@ const verifyPersistedProduct = (product, expected) => {
   ) {
     throw new Error('The server did not return the saved product price, best price options, free delivery settings, stock and descriptions. Verify the product API response before proceeding.');
   }
+
+  const savedVariants = Array.isArray(product.variants) ? product.variants : [];
+  const expectedVariants = Array.isArray(expected.variants) ? expected.variants : [];
+  for (const expectedVariant of expectedVariants) {
+    const expectedVariantName = expectedVariant?.name || 'Combination';
+    const savedVariant =
+      (expectedVariant._id && savedVariants.find(v => v?._id && String(v._id) === String(expectedVariant._id))) ||
+      (expectedVariant.sku && savedVariants.find(v => String(v?.sku || '').toLowerCase() === String(expectedVariant.sku).toLowerCase())) ||
+      savedVariants.find(v => String(v?.name || '') === expectedVariantName);
+    if (!savedVariant) {
+      throw new Error(`The server did not return the saved combination "${expectedVariantName}". Verify the product API response before proceeding.`);
+    }
+    const savedVariantTiers = normalizeBestPriceTiersForCompare(savedVariant.bestPriceTiers);
+    const expectedVariantTiers = normalizeBestPriceTiersForCompare(expectedVariant.bestPriceTiers);
+    if (JSON.stringify(savedVariantTiers) !== JSON.stringify(expectedVariantTiers)) {
+      throw new Error(`The server did not return the saved Best Price options for combination "${expectedVariantName}". Verify the product API response before proceeding.`);
+    }
+  }
 };
 
 export default function ProductManagement() {
@@ -120,6 +138,7 @@ export default function ProductManagement() {
   const [variationMenuDirection, setVariationMenuDirection] = useState('down');
   const variationMenuRef = useRef(null);
   const [optionDrafts, setOptionDrafts] = useState({});
+  const [expandedVariantIndex, setExpandedVariantIndex] = useState(null);
 
   useEffect(() => {
     if (!showVariationTypeMenu) return;
@@ -326,6 +345,7 @@ export default function ProductManagement() {
   const openAddModal = () => {
     setEditingProduct(null);
     setSeoKeywordsManuallyEdited(false);
+    setExpandedVariantIndex(null);
     setFormData({
       ...initialFormState,
       category: categories[0]?.slug || categories[0]?.name || '',
@@ -354,6 +374,7 @@ export default function ProductManagement() {
 
     setLoadingProductId('');
     setEditingProduct(prod);
+    setExpandedVariantIndex(null);
     const savedSeoKeywords = normalizeSeoKeywords(prod.seoKeywords || '');
     setSeoKeywordsManuallyEdited(Boolean(savedSeoKeywords));
     const resolvedCategory = prod.category || categories[0]?.slug || '';
@@ -474,6 +495,7 @@ export default function ProductManagement() {
           });
           return {
             ...variant,
+            bestPriceTiers: buildFormBestPriceTiers(variant),
             stock: variantStock == null ? '' : variantStock
           };
         })
@@ -739,6 +761,7 @@ export default function ProductManagement() {
   };
 
   const generateVariations = () => {
+    setExpandedVariantIndex(null);
     setFormData(prev => {
       const validAttrs = (prev.attributes || [])
         .map(attr => ({
@@ -812,6 +835,7 @@ export default function ProductManagement() {
           colorHex: colourAttr ? colourAttr.colorHex : '',
           price: prev.price !== '' && prev.price != null ? Number(prev.price) : '',
           originalPrice: prev.mrp !== '' && prev.mrp != null ? Number(prev.mrp) : '',
+          bestPriceTiers: [{ units: '', price: '' }],
           stock: prev.stock !== '' && prev.stock != null ? Number(prev.stock) : 0,
           sku: `${skuPrefix}-${idx + 1}`,
           isActive: true,
@@ -832,10 +856,58 @@ export default function ProductManagement() {
   };
 
   const removeCombinationRow = idx => {
+    setExpandedVariantIndex(null);
     setFormData(prev => ({
       ...prev,
       variants: (prev.variants || []).filter((_, i) => i !== idx)
     }));
+  };
+
+  const addVariantBestPriceTier = variantIdx => {
+    setFormData(prev => {
+      const updated = [...(prev.variants || [])];
+      const variant = { ...(updated[variantIdx] || {}) };
+      variant.bestPriceTiers = [
+        ...(Array.isArray(variant.bestPriceTiers) ? variant.bestPriceTiers : []),
+        { units: '', price: '' }
+      ];
+      updated[variantIdx] = variant;
+      return { ...prev, variants: updated };
+    });
+  };
+
+  const updateVariantBestPriceTier = (variantIdx, tierIdx, field, value) => {
+    setFormData(prev => {
+      const updated = [...(prev.variants || [])];
+      const variant = { ...(updated[variantIdx] || {}) };
+      const tiers = [...(Array.isArray(variant.bestPriceTiers) ? variant.bestPriceTiers : [])];
+      tiers[tierIdx] = { ...(tiers[tierIdx] || { units: '', price: '' }), [field]: value };
+      variant.bestPriceTiers = tiers;
+      updated[variantIdx] = variant;
+      return { ...prev, variants: updated };
+    });
+  };
+
+  const removeVariantBestPriceTier = (variantIdx, tierIdx) => {
+    setFormData(prev => {
+      const updated = [...(prev.variants || [])];
+      const variant = { ...(updated[variantIdx] || {}) };
+      const remaining = (Array.isArray(variant.bestPriceTiers) ? variant.bestPriceTiers : []).filter((_, i) => i !== tierIdx);
+      variant.bestPriceTiers = remaining.length > 0 ? remaining : [{ units: '', price: '' }];
+      updated[variantIdx] = variant;
+      return { ...prev, variants: updated };
+    });
+  };
+
+  const clearVariantBestPriceTiers = variantIdx => {
+    setFormData(prev => {
+      const updated = [...(prev.variants || [])];
+      updated[variantIdx] = {
+        ...(updated[variantIdx] || {}),
+        bestPriceTiers: [{ units: '', price: '' }]
+      };
+      return { ...prev, variants: updated };
+    });
   };
 
   const addBestPriceTier = () => {
@@ -963,6 +1035,74 @@ export default function ProductManagement() {
         : null;
       const enteredBestPrice = bestPriceTier ? bestPriceTier.price : null;
       const enteredBestPriceUnits = bestPriceTier ? bestPriceTier.units : null;
+      const fallbackVariantSkuPrefix = (formData.sku || formData.name || 'VAR').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 8) || 'VAR';
+      const preparedVariants = [];
+      for (let i = 0; i < (formData.variants || []).length; i++) {
+        const variant = formData.variants[i] || {};
+        if (!variant.name?.trim()) continue;
+        const variantName = variant.name.trim();
+        const variantPrice = variant.price !== '' && variant.price != null ? Number(variant.price) : null;
+        const variantSellingPrice = variantPrice !== null && Number.isFinite(variantPrice) && variantPrice > 0
+          ? variantPrice
+          : enteredSellingPrice;
+        const normalizedVariantTiers = [];
+        const seenVariantUnits = new Set();
+        const rawVariantTiers = Array.isArray(variant.bestPriceTiers) ? variant.bestPriceTiers : [];
+        for (let t = 0; t < rawVariantTiers.length; t++) {
+          const tier = rawVariantTiers[t] || {};
+          const label = `Combination "${variantName}" Best Price option ${t + 1}`;
+          const unitsEmpty = tier.units === '' || tier.units === null || tier.units === undefined;
+          const priceEmpty = tier.price === '' || tier.price === null || tier.price === undefined;
+          if (unitsEmpty && priceEmpty) continue;
+          if (unitsEmpty || priceEmpty) {
+            setError(`${label}: enter both Units and Best Price.`);
+            setSubmitting(false);
+            return;
+          }
+          const units = Number(tier.units);
+          const price = Number(tier.price);
+          if (!Number.isSafeInteger(units) || units <= 0) {
+            setError(`${label}: Units must be a positive whole number.`);
+            setSubmitting(false);
+            return;
+          }
+          if (!Number.isFinite(price) || price <= 0) {
+            setError(`${label}: Best Price must be a positive number.`);
+            setSubmitting(false);
+            return;
+          }
+          if (price > variantSellingPrice) {
+            setError(`${label}: Best Price cannot be greater than the selling price.`);
+            setSubmitting(false);
+            return;
+          }
+          if (seenVariantUnits.has(units)) {
+            setError(`${label}: Units ${units} is already used. Each option must have a unique Units quantity.`);
+            setSubmitting(false);
+            return;
+          }
+          seenVariantUnits.add(units);
+          normalizedVariantTiers.push({ units, price });
+        }
+        normalizedVariantTiers.sort((a, b) => a.units - b.units);
+        preparedVariants.push({
+          ...(variant._id ? { _id: variant._id } : {}),
+          name: variantName,
+          attributes: Array.isArray(variant.attributes) ? variant.attributes : [],
+          colorName: variant.colorName?.trim() || '',
+          colorHex: variant.colorHex?.trim() || '',
+          price: variantPrice,
+          originalPrice: variant.originalPrice !== '' && variant.originalPrice != null ? Number(variant.originalPrice) : null,
+          bestPriceTiers: normalizedVariantTiers,
+          stock: variant.stock !== '' && variant.stock != null ? Number(variant.stock) : null,
+          sku: variant.sku?.trim() || `${fallbackVariantSkuPrefix}-${preparedVariants.length + 1}`,
+          isActive: variant.isActive !== false,
+          image: variant.image && typeof variant.image === 'object' && variant.image.data
+            ? { data: variant.image.data, contentType: variant.image.contentType || 'image/jpeg' }
+            : { data: '', contentType: '' },
+          size: variant.size?.trim() || ''
+        });
+      }
       let freeDeliveryMinOrder = null;
       if (formData.freeDeliveryEnabled) {
         const rawFreeDeliveryMinOrder = formData.freeDeliveryMinOrder;
@@ -1072,24 +1212,7 @@ export default function ProductManagement() {
               }))
           }))
           .filter(attr => attr.name && attr.options.length > 0),
-        variants: (formData.variants || [])
-          .filter(variant => variant.name?.trim())
-          .map((variant, idx) => ({
-            ...(variant._id ? { _id: variant._id } : {}),
-            name: variant.name.trim(),
-            attributes: Array.isArray(variant.attributes) ? variant.attributes : [],
-            colorName: variant.colorName?.trim() || '',
-            colorHex: variant.colorHex?.trim() || '',
-            price: variant.price !== '' && variant.price != null ? Number(variant.price) : null,
-            originalPrice: variant.originalPrice !== '' && variant.originalPrice != null ? Number(variant.originalPrice) : null,
-            stock: variant.stock !== '' && variant.stock != null ? Number(variant.stock) : null,
-            sku: variant.sku?.trim() || `${(formData.sku || formData.name || 'VAR').toUpperCase().replace(/[^A-Z0-9]+/g, '').slice(0, 8)}-${idx + 1}`,
-            isActive: variant.isActive !== false,
-            image: variant.image && typeof variant.image === 'object' && variant.image.data
-              ? { data: variant.image.data, contentType: variant.image.contentType || 'image/jpeg' }
-              : { data: '', contentType: '' },
-            size: variant.size?.trim() || ''
-          })),
+        variants: preparedVariants,
         seoKeywords: normalizeSeoKeywords(formData.seoKeywords) || generateSeoKeywords({
           name: formData.name,
           brand: formData.brand,
@@ -2815,6 +2938,7 @@ export default function ProductManagement() {
                             )}
                             <th className="px-3 py-2 whitespace-nowrap">Selling Price (₹)</th>
                             <th className="px-3 py-2 whitespace-nowrap">Original Price (₹)</th>
+                            <th className="px-3 py-2 whitespace-nowrap">Best Price</th>
                             <th className="px-3 py-2 whitespace-nowrap">Discount %</th>
                             <th className="px-3 py-2 whitespace-nowrap">Stock</th>
                             <th className="px-3 py-2 whitespace-nowrap">SKU</th>
@@ -2826,8 +2950,24 @@ export default function ProductManagement() {
                         <tbody className="divide-y divide-[#E2E8F0]">
                           {formData.variants.map((v, i) => {
                             const activeAttrs = (formData.attributes || []).filter(a => (a.name || '').trim());
+                            const comboColumnCount = (activeAttrs.length > 0 ? activeAttrs.length : 1) + 9;
+                            const variantTierRows = Array.isArray(v.bestPriceTiers) && v.bestPriceTiers.length > 0
+                              ? v.bestPriceTiers
+                              : [{ units: '', price: '' }];
+                            const activeVariantTierCount = variantTierRows.filter(tier => {
+                              const unitsEmpty = tier?.units === '' || tier?.units === null || tier?.units === undefined;
+                              const priceEmpty = tier?.price === '' || tier?.price === null || tier?.price === undefined;
+                              return !(unitsEmpty && priceEmpty);
+                            }).length;
+                            const isVariantBestPriceOpen = expandedVariantIndex === i;
+                            const productBestPriceTierCount = (formData.bestPriceTiers || []).filter(tier => {
+                              const unitsEmpty = tier?.units === '' || tier?.units === null || tier?.units === undefined;
+                              const priceEmpty = tier?.price === '' || tier?.price === null || tier?.price === undefined;
+                              return !(unitsEmpty && priceEmpty);
+                            }).length;
                             return (
-                              <tr key={v._id || i} className="hover:bg-[#F8FAFC]">
+                              <React.Fragment key={v._id || i}>
+                              <tr className="hover:bg-[#F8FAFC]">
                                 {activeAttrs.length > 0 ? (
                                   activeAttrs.map((attr, aIdx) => {
                                     const matchedAttr = (v.attributes || []).find(
@@ -2881,6 +3021,21 @@ export default function ProductManagement() {
                                     onChange={e => updateCombinationRow(i, 'originalPrice', e.target.value)}
                                     className="w-24 h-[30px] px-2 bg-white border border-[#E2E8F0] rounded text-[12.5px] text-[#1E293B] focus:outline-none focus:border-[#16A34A]"
                                   />
+                                </td>
+                                <td className="px-2 py-1.5">
+                                  <button
+                                    type="button"
+                                    onClick={() => setExpandedVariantIndex(prev => (prev === i ? null : i))}
+                                    title="Set combination-specific Best Price options"
+                                    className={`inline-flex items-center gap-1 h-[30px] px-2 rounded border text-[11.5px] font-semibold whitespace-nowrap cursor-pointer transition-colors ${
+                                      activeVariantTierCount > 0
+                                        ? 'border-[#EAB308] bg-[#FEF9C3] text-[#854D0E] hover:bg-[#FEF08A]'
+                                        : 'border-[#E2E8F0] bg-white text-[#475569] hover:border-[#16A34A] hover:text-[#15803D]'
+                                    }`}
+                                  >
+                                    <span>{activeVariantTierCount > 0 ? `${activeVariantTierCount} Option${activeVariantTierCount > 1 ? 's' : ''}` : 'Set'}</span>
+                                    <ChevronDown className={`w-3.5 h-3.5 transition-transform ${isVariantBestPriceOpen ? 'rotate-180' : ''}`} />
+                                  </button>
                                 </td>
                                 <td className="px-3 py-1.5 whitespace-nowrap">
                                   {(() => {
@@ -2982,6 +3137,93 @@ export default function ProductManagement() {
                                   </button>
                                 </td>
                               </tr>
+                              {isVariantBestPriceOpen && (
+                                <tr className="bg-[#F8FAFC]">
+                                  <td colSpan={comboColumnCount} className="px-3 py-3">
+                                    <div className="rounded-lg border border-[#E2E8F0] bg-white p-3 space-y-3">
+                                      <div className="flex flex-wrap items-start justify-between gap-2">
+                                        <div>
+                                          <p className="text-[12.5px] font-semibold text-[#1E293B]">
+                                            Best Price Options for &ldquo;{v.name || `Combination ${i + 1}`}&rdquo;
+                                          </p>
+                                          <p className="mt-0.5 text-[11.5px] text-[#64748B]">
+                                            Set units and the best per-unit price for this attribute combination. Leave all rows empty to inherit the product-level Best Price Options{productBestPriceTierCount > 0 ? ` (${productBestPriceTierCount} configured)` : ''}.
+                                          </p>
+                                        </div>
+                                        <div className="flex items-center gap-2 shrink-0">
+                                          {activeVariantTierCount > 0 && (
+                                            <button
+                                              type="button"
+                                              onClick={() => clearVariantBestPriceTiers(i)}
+                                              className="h-[34px] px-3 rounded-md border border-[#E2E8F0] bg-white text-[12px] font-semibold text-[#475569] hover:border-red-300 hover:text-red-600 cursor-pointer"
+                                            >
+                                              Use Product Options
+                                            </button>
+                                          )}
+                                          <button
+                                            type="button"
+                                            onClick={() => addVariantBestPriceTier(i)}
+                                            className="inline-flex items-center gap-1.5 h-[34px] px-3 rounded-md border border-[#16A34A] bg-white text-[#15803D] text-[12px] font-semibold hover:bg-[#F0FDF4] cursor-pointer"
+                                          >
+                                            <Plus className="w-3.5 h-3.5" />
+                                            Add Option
+                                          </button>
+                                        </div>
+                                      </div>
+                                      <div className="space-y-2">
+                                        {variantTierRows.map((tier, tierIdx) => (
+                                          <div
+                                            key={tierIdx}
+                                            className="grid grid-cols-1 sm:grid-cols-[1fr_1fr_auto] gap-2.5 items-end"
+                                          >
+                                            <div>
+                                              <label className="block text-[11.5px] font-medium text-[#475569] mb-1">
+                                                Units
+                                              </label>
+                                              <input
+                                                type="number"
+                                                min="1"
+                                                step="1"
+                                                value={tier?.units ?? ''}
+                                                onChange={e => updateVariantBestPriceTier(i, tierIdx, 'units', e.target.value)}
+                                                placeholder="e.g. 10"
+                                                className="w-full h-[36px] px-3 bg-white text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                                              />
+                                            </div>
+                                            <div>
+                                              <label className="block text-[11.5px] font-medium text-[#475569] mb-1">
+                                                Best Price (₹)
+                                              </label>
+                                              <input
+                                                type="number"
+                                                min="0"
+                                                step="0.01"
+                                                value={tier?.price ?? ''}
+                                                onChange={e => updateVariantBestPriceTier(i, tierIdx, 'price', e.target.value)}
+                                                placeholder="e.g. 450"
+                                                className="w-full h-[36px] px-3 bg-white text-[#1E293B] text-[13px] placeholder-[#94A3B8] border border-[#E2E8F0] rounded-md focus:outline-none focus:border-[#16A34A] focus:ring-1 focus:ring-[#16A34A]"
+                                              />
+                                            </div>
+                                            <button
+                                              type="button"
+                                              onClick={() => removeVariantBestPriceTier(i, tierIdx)}
+                                              title="Remove option"
+                                              aria-label={`Remove Best Price option ${tierIdx + 1} for ${v.name || `Combination ${i + 1}`}`}
+                                              className="h-[36px] w-[36px] inline-flex items-center justify-center rounded-md border border-[#E2E8F0] bg-white text-[#64748B] hover:text-red-600 hover:border-red-200 hover:bg-red-50 cursor-pointer"
+                                            >
+                                              <Trash2 className="w-4 h-4" />
+                                            </button>
+                                          </div>
+                                        ))}
+                                      </div>
+                                      <p className="text-[11px] text-[#64748B]">
+                                        The lowest configured combination price is shown as the Best Price, and this combination&apos;s own options are used in the cart and checkout. The price cannot exceed this combination&apos;s selling price{(!v.price && formData.price) ? ` (or the product selling price of ₹${Number(formData.price).toLocaleString('en-IN')} when no combination price is entered)` : ''}.
+                                      </p>
+                                    </div>
+                                  </td>
+                                </tr>
+                              )}
+                              </React.Fragment>
                             );
                           })}
                         </tbody>
